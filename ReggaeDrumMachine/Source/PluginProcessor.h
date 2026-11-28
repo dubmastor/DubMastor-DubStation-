@@ -43,7 +43,7 @@ public:
 
     // peças da bateria, na ordem do mapa de notas (opção avançada)
     struct Piece { const char* id; const char* name; int gmNote; };
-    static constexpr int numPieces = 9;
+    static constexpr int numPieces = 10;
     static const Piece pieces[numPieces];
 
     dubdrums::Pattern getPatternCopy() const;
@@ -108,6 +108,7 @@ private:
     std::atomic<bool> pendingReady { false };
     std::atomic<bool> restartRequested { false };   // NOVA VARIAÇÃO: o preview volta do começo
     std::atomic<bool> dirty { true };
+    std::atomic<int> lastDrummer { -1 };   // -1 = só sincroniza (projeto ou groove recém-carregado: não mexe no bumbo)
     std::atomic<bool> strictReggae { false };
     std::atomic<int>  patternVersion { 0 };
     std::array<bool, 128> held {};      // notas MIDI ligadas na saída (para desligar na troca)

@@ -52,6 +52,9 @@ samples = [
     ("MT40-TOM.wav",        "MT-40 TOM"),
     ("MT40-TOM-AGUDO.wav",  "MT-40 TOM AGUDO"),
     ("MT40-PRATO.wav",      "MT-40 PRATO"),
+    # --- DANCEHALL 2K (2.1): palma e conga do Diwali (tools/make_dancehall_samples.py), índices 43 e 44
+    ("SYN-PALMA.wav",       "SINT PALMA"),
+    ("SYN-CONGA.wav",       "SINT CONGA"),
 ]
 out = ["// Gerado por tools/make_samples_header.py a partir de Samples/*.wav — não editar à mão.",
        "// Timbres de fábrica do DUB BATTERY REGGAE: 0..15 = um por pad (notas 36..51), depois a biblioteca.",

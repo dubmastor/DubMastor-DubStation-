@@ -11,7 +11,7 @@ keys = ["drummer", "song", "artist", "year", "bpm", "approx", "style", "kick", "
 for i, g in enumerate(data):
     missing = [k for k in keys if k not in g]
     assert not missing, (i, missing)
-    assert 0 <= g["drummer"] <= 4 and 50 <= g["bpm"] <= 100 and 1 <= g["seed"] <= 9999 and 1 <= g["bars"] <= 4, g["song"]
+    assert 0 <= g["drummer"] <= 5 and 50 <= g["bpm"] <= 100 and 1 <= g["seed"] <= 9999 and 1 <= g["bars"] <= 4, g["song"]
     assert len(g["note"]) <= 34, ("nota longa demais para o visor", g["song"])
     assert 0 <= g["style"] <= 3 and 0 <= g["hat"] <= 5 and 0 <= g["kick"] <= 255 and 0 <= g["snare"] <= 255, g["song"]
     if g["drummer"] == 4:
@@ -27,11 +27,14 @@ PHASES = [
     ["ANTES DO ROCKERS 1971-73", "CHANNEL ONE - REVOLUTIONARIES 1976", "SESSOES 1976-78", "BLACK UHURU 1979-81",
      "TAXI ANOS 80", "CHAKA DEMUS & PLIERS 1992-93"],
     ["SLENG TENG E JAMMY'S 1985-87", "KING TUBBY - FIREHOUSE 1985", "OUTROS PRODUTORES 1985-89", "DEMBOW 1989-90", "RAGGA E RELICKS"],
+    ["DANCEHALL ANOS 2000"],
 ]
-FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW"]
+FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW", "DANCEHALL 2K"]
 
 def phase_of(g):
     d, prod, art, song = g["drummer"], g.get("producer", ""), g["artist"], g["song"]
+    if d == 5:
+        return 0
     if d == 0:
         return 0 if "Junjo" in prod else 1
     if d == 1:
@@ -57,6 +60,7 @@ def phase_of(g):
     return 2
 
 def family_of(g):
+    if g["drummer"] == 5: return 6
     if g["style"] == 3: return 5
     if g["drummer"] == 4: return 4
     if g["hat"] == 4: return 3
@@ -104,7 +108,7 @@ js = ["// Gerado por ReggaeDrumMachine/tools/make_grooves.py a partir de tools/g
       "window.MDDM_GROOVE_FAMILIES = " + json.dumps(FAMILIES, ensure_ascii=False) + ";", ""]
 open(os.path.join("..", "site", "drums", "grooves.js"), "w", encoding="utf-8").write("\n".join(js))
 # lista para ler: docs/GROOVES.md
-names = ["Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "DIGIKAL"]
+names = ["Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "DIGIKAL", "DANCEHALL 2K"]
 styles = ["Rockers", "One Drop", "Boom Bap", "Dembow"]
 hats = ["colcheias", "semicolcheias", "contratempo", "tercinas", "flying cymbal", "abre no 1"]
 md = ["# Grooves do MRDM-12", "", f"{len(data)} presets de músicas de cada baterista (visor azul do módulo BATERISTA).",

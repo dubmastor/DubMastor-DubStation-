@@ -17,7 +17,7 @@ static void printGrid (const Pattern& p, const char* title)
     const std::pair<int, const char*> rows[] = {
         { gm::Crash, "Prato " }, { gm::OpenHat, "HH ab " }, { gm::ClosedHat, "HH fec" },
         { gm::TomHigh, "Tom 1 " }, { gm::TomMid, "Tom 2 " }, { gm::TomLow, "Surdo " },
-        { gm::Snare, "Caixa " }, { gm::SideStick, "Aro   " }, { gm::Kick, "Bumbo " } };
+        { gm::HandClap, "Palma " }, { gm::Snare, "Caixa " }, { gm::SideStick, "Aro   " }, { gm::Kick, "Bumbo " } };
 
     const int steps = (int) std::lround (p.lengthInBeats * 4);
     for (auto& [note, name] : rows)
@@ -282,6 +282,43 @@ int main()
         Settings none = ed; none.kickMask = 0; none.snareMask = 0;
         bool anyMain = false; for (auto& e : generate (none).events) anyMain |= (e.note == gm::Kick || (e.note == gm::Snare && e.velocity > 60));
         check (! anyMain, "grade vazia: sem bumbo nem caixa principal");
+    }
+
+    // DANCEHALL 2K: os três padrões aprovados pelo Mastor (grade de 16 por compasso, caixa no 2 e no 4)
+    {
+        auto line = [] (const Pattern& p, int note, int bar)
+        {
+            std::string l (16, '.');
+            for (auto& e : p.events)
+                if (e.note == note && e.beat >= bar * 4.0 - 0.01 && e.beat < bar * 4.0 + 4.0 - 0.01)
+                    l[(size_t) std::clamp ((int) std::lround ((e.beat - bar * 4.0) * 4.0), 0, 15)] = 'x';
+            return l;
+        };
+        struct Want { Style st; const char* kick; const char* hat; const char* rim; const char* conga; };
+        const Want want[] = {
+            { Style::Rockers, "x...x...x...x...", "xxxxxxxxxxxxxxxx", "................", "..x....x..x....x" },   // DIWALI
+            { Style::OneDrop, "....x..x....x...", "..x...x...x...x.", "..x.......x.....", "................" },   // BOUNCE
+            { Style::BoomBap, "x..x..x.x..x..x.", "x.xxx.xxx.xxx.xx", "................", "................" },   // DIGITAL PONTUADO
+        };
+        for (auto& w : want)
+        {
+            Settings s; s.drummer = Drummer::Dancehall2K; s.style = w.st; s.bars = 2; s.fill = false; s.seed = 7;
+            s.hatPattern = HatPattern::Sixteenths;
+            s.kickMask = defaultKickMask (s.style, s.drummer); s.snareMask = defaultSnareMask (s.style);
+            const auto p = generate (s);
+            const std::string name = std::string ("Dancehall 2K / ") + styleName (w.st);
+            check (line (p, gm::Kick, 0) == w.kick, (name + ": bumbo").c_str());
+            check (line (p, gm::Snare, 0) == "....x.......x...", (name + ": caixa no 2 e no 4").c_str());
+            check (line (p, gm::HandClap, 0) == "...x..x....x..x.", (name + ": palma 3-3-2").c_str());
+            check (line (p, gm::ClosedHat, 0) == w.hat, (name + ": hi-hat").c_str());
+            check (line (p, gm::SideStick, 0) == w.rim, (name + ": aro").c_str());
+            check (line (p, gm::TomHigh, 0) == w.conga, (name + ": conga no tom 1").c_str());
+            printGrid (p, name.c_str());
+        }
+        check (defaultKickMask (Style::Rockers, Drummer::StyleScott) == defaultKickMask (Style::Rockers), "outros bateristas: bumbo do estilo");
+        Settings sw; sw.drummer = Drummer::Dancehall2K; sw.swing = Swing::Heavy; sw.bars = 1; sw.fill = false;
+        bool straight = true; for (auto& e : generate (sw).events) straight &= std::abs (e.beat * 4.0 - std::round (e.beat * 4.0)) < 1.0e-6;
+        check (straight, "Dancehall 2K: reto, no grid");
     }
 
     std::printf ("\n%s (%d falhas)\n", failures ? "TESTES FALHARAM" : "TODOS OS TESTES OK", failures);

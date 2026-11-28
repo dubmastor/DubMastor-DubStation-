@@ -14,9 +14,9 @@ struct GroovePreset
     int family;                          // família de estilo (menu POR ESTILO): ver grooveFamilyNames
 };
 
-inline const char* const grooveFamilyNames[] = { "ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW" };
-inline constexpr int numGrooveFamilies = 6;
-inline constexpr int numGroovePresets = 118;
+inline const char* const grooveFamilyNames[] = { "ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW", "DANCEHALL 2K" };
+inline constexpr int numGrooveFamilies = 7;
+inline constexpr int numGroovePresets = 121;
 inline const GroovePreset groovePresets[numGroovePresets] = {
     { 0, "Night Nurse", "Gregory Isaacs", 1982, 74, false, 0, 17, 68, 1, 0, 1, true, 1, 10, 15, 20, 15, true, false, 0, 4, 1982, "ARO NO CONTRATEMPO, BUMBO 1 E 3", "OUTROS PRODUTORES E DUB 1979-84", 1, 1 },
     { 0, "Rock 'n' Groove", "Bunny Wailer", 1981, 72, true, 0, 17, 68, 0, 1, 0, true, 3, 10, 15, 25, 20, true, false, 0, 4, 1981, "RUB A DUB: CAIXA SECA, HI-HAT 1/16", "OUTROS PRODUTORES E DUB 1979-84", 1, 1 },
@@ -136,5 +136,8 @@ inline const GroovePreset groovePresets[numGroovePresets] = {
     { 4, "Dem Bow", "Shabba Ranks", 1990, 96, false, 3, 85, 0, 0, 1, 0, false, 2, 0, 0, 0, 0, true, false, 1, 4, 1630, "DEMBOW DE BOBBY DIGITAL", "DEMBOW 1989-90", 3, 5 },
     { 4, "Top Ten", "Terror Fabulous", 1992, 92, false, 0, 17, 68, 0, 1, 0, false, 2, 0, 0, 0, 0, true, false, 1, 4, 4614, "ROCKERS - CAIXA - HH 1/16", "RAGGA E RELICKS", 4, 4 },
     { 4, "Sleng Teng Resurrection", "Luciano", 2005, 96, false, 0, 17, 68, 0, 1, 0, false, 2, 0, 0, 0, 0, true, false, 1, 4, 9270, "ROCKERS - CAIXA - HH 1/16", "RAGGA E RELICKS", 4, 4 },
+    { 5, "Diwali Riddim", "Lenky (Steven Marsden)", 2002, 100, false, 0, 85, 68, 0, 1, 0, true, 1, 0, 0, 0, 0, false, false, 0, 4, 2002, "PALMA 3-3-2, BUMBO 4 NO CHAO", "DANCEHALL ANOS 2000", 0, 6 },
+    { 5, "Bounce (padrão Dancehall 2K)", "Dancehall anos 2000", 2004, 100, true, 1, 68, 68, 0, 1, 0, true, 1, 0, 0, 0, 0, false, false, 0, 4, 2004, "BUMBO NO A DO 2, ARO NO & DO 1", "DANCEHALL ANOS 2000", 0, 6 },
+    { 5, "Digital Pontuado (padrão Dancehall 2K)", "Dancehall anos 2000", 2006, 100, true, 2, 153, 68, 0, 1, 0, true, 1, 0, 0, 0, 0, false, false, 0, 4, 2006, "BUMBO INTEIRO NO 3-3-2", "DANCEHALL ANOS 2000", 0, 6 },
 };
 } // namespace dubdrums

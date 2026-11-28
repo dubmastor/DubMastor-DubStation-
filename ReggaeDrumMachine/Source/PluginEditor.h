@@ -118,7 +118,7 @@ private:
     juce::Point<float> centre() const;
     float radius() const;
     juce::Rectangle<float> labelArea (int i) const;
-    static float angleOf (int i) { return juce::MathConstants<float>::pi * 0.21f * ((float) i - 2.0f); }   // 5 posições
+    static float angleOf (int i) { return juce::MathConstants<float>::pi * 0.19f * ((float) i - 2.5f); }   // 6 posições
     bool dragging = false;
     int dragStartIndex = 0;
 };
