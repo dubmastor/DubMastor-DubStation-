@@ -72,6 +72,7 @@ for g in data:
     g["phaseOrder"] = phase_of(g)
     g["phase"] = PHASES[g["drummer"]][g["phaseOrder"]]
     g["family"] = family_of(g)
+    g["variant"] = g.get("variant", 0)   # riddim do DANCEHALL 2K (0 = padrão do estilo)
 
 def c(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -88,6 +89,7 @@ h = ["// Gerado por tools/make_grooves.py a partir de tools/grooves.json — nã
      "    const char* note;   // como é o groove (aparece gravado embaixo do visor)",
     "    const char* phase; int phaseOrder;   // fase da carreira do baterista (menu POR BATERISTA)",
     "    int family;                          // família de estilo (menu POR ESTILO): ver grooveFamilyNames",
+    "    int variant;                         // riddim do DANCEHALL 2K (parâmetro dhVar; 0 = padrão do estilo)",
      "};", "",
      "inline const char* const grooveFamilyNames[] = { " + ", ".join(c(f) for f in FAMILIES) + " };",
      f"inline constexpr int numGrooveFamilies = {len(FAMILIES)};",
@@ -98,13 +100,13 @@ for g in data:
     h.append(f"    {{ {g['drummer']}, {c(g['song'])}, {c(g['artist'])}, {g['year']}, {g['bpm']}, {b(g['approx'])}, "
              f"{g['style']}, {g['kick']}, {g['snare']}, {g['backbeat']}, {g['hat']}, {g['swing']}, {b(g['swingAll'])}, {g['dyn']}, "
              f"{r[0]}, {r[1]}, {r[2]}, {r[3]}, {b(g['fill'])}, {b(g['intro'])}, {g['kit']}, {g['bars']}, {g['seed']}, {c(g['note'])}, "
-             f"{c(g['phase'])}, {g['phaseOrder']}, {g['family']} }},")
+             f"{c(g['phase'])}, {g['phaseOrder']}, {g['family']}, {g['variant']} }},")
 h += ["};", "} // namespace dubdrums", ""]
 open(os.path.join("Source", "GroovePresets.h"), "w", encoding="utf-8").write("\n".join(h))
 
 js = ["// Gerado por ReggaeDrumMachine/tools/make_grooves.py a partir de tools/grooves.json — não editar à mão.",
       "// Presets de groove do MRDM-12 (os mesmos do plugin): músicas de cada baterista.",
-      "window.MDDM_GROOVES = " + json.dumps([{k: g[k] for k in keys + ["phase", "phaseOrder", "family"]} for g in data], ensure_ascii=False, indent=0) + ";",
+      "window.MDDM_GROOVES = " + json.dumps([{k: g[k] for k in keys + ["phase", "phaseOrder", "family", "variant"]} for g in data], ensure_ascii=False, indent=0) + ";",
       "window.MDDM_GROOVE_FAMILIES = " + json.dumps(FAMILIES, ensure_ascii=False) + ";", ""]
 open(os.path.join("..", "site", "drums", "grooves.js"), "w", encoding="utf-8").write("\n".join(js))
 # lista para ler: docs/GROOVES.md

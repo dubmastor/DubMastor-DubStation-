@@ -319,6 +319,36 @@ int main()
         Settings sw; sw.drummer = Drummer::Dancehall2K; sw.swing = Swing::Heavy; sw.bars = 1; sw.fill = false;
         bool straight = true; for (auto& e : generate (sw).events) straight &= std::abs (e.beat * 4.0 - std::round (e.beat * 4.0)) < 1.0e-6;
         check (straight, "Dancehall 2K: reto, no grid");
+
+        // riddims (parâmetro dhVar) e o DEMBOW 2K, aprovados pelo Mastor em 29/11/2026
+        struct Riddim { int v; uint8_t mask; const char *kick, *clap, *rim, *conga, *hat, *open; };
+        const Riddim riddims[] = {
+            { 1, 0x55, "x...x...x...x...", "....x..x....x..x", "................", "................", "x.x.x.x.x.x.x.x.", "................" },
+            { 2, 0x44, "....x.......x..x", "................", "..x...x...x...x.", "................", "xxxxxxxxxxxxxxxx", "................" },
+            { 3, 0x99, "x..x..x.x..x..x.", "...x..x....x..x.", "................", "..x.x..x..x.x..x", "x.x.x.x.x.x.x.x.", "................" },
+            { 4, 0x99, "x.....x.x.....x.", "................", "................", "................", "xx.xxx.xxx.xxx.x", "..x...x...x...x." },
+            { 5, 0x31, "x.......x.x.....", "................", "..x.......x.....", "................", "x.x.x.x.x.x.x.x.", "................" },
+        };
+        for (auto& w : riddims)
+        {
+            Settings s; s.drummer = Drummer::Dancehall2K; s.dhVariant = w.v; s.kickMask = w.mask; s.bars = 2; s.fill = false;
+            const auto p = generate (s);
+            const std::string name = std::string ("Dancehall 2K / ") + dancehallVariantName (w.v);
+            check (line (p, gm::Kick, 0) == w.kick, (name + ": bumbo").c_str());
+            check (line (p, gm::Snare, 0) == "....x.......x...", (name + ": caixa no 2 e no 4").c_str());
+            check (line (p, gm::HandClap, 0) == w.clap, (name + ": palma").c_str());
+            check (line (p, gm::SideStick, 0) == w.rim, (name + ": aro").c_str());
+            check (line (p, gm::TomHigh, 0) == w.conga, (name + ": conga").c_str());
+            check (line (p, gm::ClosedHat, 0) == w.hat, (name + ": hi-hat").c_str());
+            check (line (p, gm::OpenHat, 0) == w.open, (name + ": hi-hat aberto").c_str());
+        }
+        {
+            Settings s; s.drummer = Drummer::Dancehall2K; s.style = Style::Dembow; s.kickMask = 0x55; s.snareMask = 0x44; s.bars = 2; s.fill = false;
+            const auto p = generate (s);
+            check (line (p, gm::Snare, 0) == "...xx.x....xx.x.", "Dembow 2K: caixa do dembow + 2 e 4");
+            check (line (p, gm::HandClap, 0) == "....x.......x...", "Dembow 2K: palma no 2 e no 4");
+            check (line (p, gm::Kick, 0) == "x...x...x...x...", "Dembow 2K: bumbo 4 no chao");
+        }
     }
 
     std::printf ("\n%s (%d falhas)\n", failures ? "TESTES FALHARAM" : "TODOS OS TESTES OK", failures);
