@@ -257,10 +257,10 @@ const MARQUEE = ['ROCKERS  ✱  BUMBO NO 1 E NO 3  ✱  CAIXA NO 2 E NO 4  ✱  
                  'ONE DROP  ✱  BUMBO E CAIXA JUNTOS NO 2 E NO 4  ✱  O 1 FICA VAZIO  ✱',
                  'BOOM BAP  ✱  HIP-HOP ANOS 90  ✱  BUMBO NO 1, E DO 2, E DO 3  ✱  CAIXA NO 2 E NO 4  ✱',
                  'DEMBOW  ✱  STEELY & CLEVIE 1989  ✱  BUMBO NOS 4 TEMPOS  ✱  CAIXA BOOM-CH-BOOM-CHICK  ✱'];
-const DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL'];
-const SHORT = ['SCOTT', 'SANTA', 'CARLTON', 'SLY', 'DIGIKAL'];
-const BANDS = ['ROOTS RADICS · VOLCANO', 'SOUL SYNDICATE · AGGROVATORS', 'THE WAILERS', 'SLY & ROBBIE · BLACK UHURU'];
-const SIGS = ['RETO, ACENTO NO CONTRATEMPO', 'FLYING CYMBAL NO CONTRATEMPO', 'TERCINA QUEBRADA, CAI DO 1', 'ROCKERS: SEMICOLCHEIA E SWISH'];
+const DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL', 'DANCEHALL 2K'];
+const SHORT = ['SCOTT', 'SANTA', 'CARLTON', 'SLY', 'DIGIKAL', 'DH 2K'];
+const BANDS = ['ROOTS RADICS · VOLCANO', 'SOUL SYNDICATE · AGGROVATORS', 'THE WAILERS', 'SLY & ROBBIE · BLACK UHURU', '', 'DANCEHALL ANOS 2000 · DIWALI'];
+const SIGS = ['RETO, ACENTO NO CONTRATEMPO', 'FLYING CYMBAL NO CONTRATEMPO', 'TERCINA QUEBRADA, CAI DO 1', 'ROCKERS: SEMICOLCHEIA E SWISH', '', 'PALMA 3-3-2, CAIXA NO 2 E NO 4'];
 const HATS = ['COLCHEIAS', 'SEMICOLCHEIAS', 'CONTRATEMPO', 'TERCINAS', 'FLYING CYMBAL', 'ABRE NO 1'];
 const DYNS = ['SUAVE', 'MÉDIA', 'FORTE', 'ACENTUADA', 'CRESCENDO', 'RESPIRANDO'];
 const BAR_COLORS = ['#7ec8e3', '#ffa928', '#4fd07a', '#f2d24b', '#ff5a4a'];   // intro, 1, 2, 3, 4
@@ -324,7 +324,7 @@ const engine = (() => {
     }
   }
   const velCurve = (v) => { const x = v / 127; return x * x * 0.9 + 0.1 * x; };
-  const PAN = { [gm.Kick]: 0, [gm.SideStick]: -0.12, [gm.Snare]: -0.1, [gm.ClosedHat]: 0.3, [gm.OpenHat]: 0.3, [gm.TomHigh]: 0.22, [gm.TomMid]: -0.05, [gm.TomLow]: -0.3, [gm.Crash]: -0.35 };
+  const PAN = { [gm.Kick]: 0, [gm.SideStick]: -0.12, [gm.Snare]: -0.1, [gm.HandClap]: 0.08, [gm.ClosedHat]: 0.3, [gm.OpenHat]: 0.3, [gm.TomHigh]: 0.22, [gm.TomMid]: -0.05, [gm.TomLow]: -0.3, [gm.Crash]: -0.35 };
 
   function out(t, note) {
     const g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
@@ -347,6 +347,10 @@ const engine = (() => {
     const n = noise(dec + 0.05), f = ctx.createBiquadFilter(), g = out(t, note); f.type = type; f.frequency.value = freq; f.Q.value = q;
     env(g, t, 0.001, peak, dec); n.connect(f).connect(g); n.start(t); n.stop(t + dec + 0.05);
   }
+  // palma do DANCEHALL 2K: três estalos com 9 ms entre eles e a cauda, em passa-faixa (igual ao plugin)
+  function clap(t, note, peak) {
+    for (let k = 0; k < 4; k++) hiss(t + 0.009 * k, note, 'bandpass', 1250, k < 3 ? 0.012 : 0.12, (k < 3 ? 0.8 : 1.0) * peak, 1.3);
+  }
   // fecha o hi-hat aberto (o pedal corta o prato)
   function choke(t) { for (const v of voices) if (v.note === gm.OpenHat && v.t < t) { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0.0001, t, 0.012); } }
 
@@ -358,6 +362,7 @@ const engine = (() => {
         case gm.Kick: tone(t, note, 130, 48, 0.16, 0.9 * v); return;
         case gm.Snare: hiss(t, note, 'bandpass', 1800, 0.12, 0.7 * v, 0.7); tone(t, note, 220, 180, 0.06, 0.3 * v); return;
         case gm.SideStick: tone(t, note, 1200, 900, 0.03, 0.5 * v); return;
+        case gm.HandClap: clap(t, note, 0.6 * v); return;
         case gm.ClosedHat: case gm.PedalHat: hiss(t, note, 'highpass', 7000, 0.04, 0.35 * v); return;
         case gm.OpenHat: hiss(t, note, 'highpass', 6500, 0.22, 0.3 * v); return;
         case gm.Crash: hiss(t, note, 'highpass', 5000, 0.9, 0.25 * v); return;
@@ -374,6 +379,7 @@ const engine = (() => {
       case gm.TomMid: tone(t, note, 190, 140, 0.4, 0.8 * v); return;
       case gm.TomLow: tone(t, note, 130, 95, 0.5, 0.85 * v); return;
       case gm.Crash: hiss(t, note, 'highpass', 4500, 1.4, 0.3 * v); return;
+      case gm.HandClap: clap(t, note, 0.8 * v); return;
       case gm.Kick: tone(t, note, 110, 52, 0.3, 1.0 * v); return;
       case gm.Snare: hiss(t, note, 'bandpass', 2200, 0.16, 0.8 * v, 0.6); return;
       default: hiss(t, note, 'highpass', 7000, 0.05, 0.3 * v); return;
@@ -502,7 +508,7 @@ function slider(id, fmt) { const el = $(id); el.value = st[id]; el.oninput = () 
 
 // ---------------------------------------------------------------- GROOVES: músicas de cada baterista (os mesmos do plugin)
 const GROOVES = window.MDDM_GROOVES || [];
-const GROOVE_DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL (MÁQUINAS)'];
+const GROOVE_DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL (MÁQUINAS)', 'DANCEHALL 2K'];
 const grooveValues = (g) => ({ drummer: g.drummer, style: g.style, kickMask: g.kick, snareMask: g.snare, backbeat: g.backbeat,
   hatPattern: g.hat, swing: g.swing, swingAll: g.swingAll, dynamics: g.dyn, rndKick: g.rnd[0], rndSnare: g.rnd[1], rndHat: g.rnd[2],
   rndPerc: g.rnd[3], fill: g.fill, intro: g.intro, kit: g.kit, bars: g.bars, seed: g.seed, bpm: g.bpm });
@@ -570,9 +576,13 @@ riddimBankMenu($('bank'), {
   onPick: (e, i) => { bankPick = i; loadGroove(e.groove); st.bpm = e.bpm; $('bpm').value = st.bpm; save(); regenerate(); refresh(); },
 });
 
-buttons('style', STYLE_NAMES, 'style', (i) => { st.kickMask = G.defaultKickMask(i); st.snareMask = G.defaultSnareMask(i); });
+buttons('style', STYLE_NAMES, 'style', (i) => { st.kickMask = G.defaultKickMaskFor(i, st.drummer); st.snareMask = G.defaultSnareMask(i); });
 buttons('backbeat', ['CAIXA', 'ARO', 'AMBOS'], 'backbeat');
-buttons('drummer', SHORT, 'drummer');
+// DANCEHALL 2K tem o bumbo dele: se a BATIDA PRINCIPAL ainda é a do estilo, troca junto (igual ao plugin)
+let prevDrummer = st.drummer;
+buttons('drummer', SHORT, 'drummer', (i) => {
+  if (st.kickMask === G.defaultKickMaskFor(st.style, prevDrummer)) st.kickMask = G.defaultKickMaskFor(st.style, i);
+  prevDrummer = i; });
 buttons('hat', ['1/8', '1/16', 'CONTRA', 'TERCINA', 'FLYING', 'ABRE 1'], 'hatPattern');
 buttons('swing', ['RETO', 'LEVE', 'MÉDIO', 'PESADO', 'SHUF.'], 'swing');
 buttons('dyn', ['SUAVE', 'MÉDIA', 'FORTE', 'ACENT.', 'CRESC.', 'RESPIRA'], 'dynamics');
@@ -635,6 +645,7 @@ function changed(which) {
 }
 
 function refresh() {
+  prevDrummer = st.drummer;
   const sel = (id, i) => [...$(id).children].forEach((b, j) => b.classList.toggle('on', j === i));
   sel('style', st.style); sel('backbeat', st.backbeat); sel('drummer', st.drummer); sel('hat', st.hatPattern);
   sel('swing', st.swing); sel('dyn', st.dynamics); sel('kit', st.kit);
@@ -666,7 +677,7 @@ function refresh() {
 
 // ---------------------------------------------------------------- grade PADRÃO (canvas, editável)
 const ROWS = [[gm.Crash, 'PRATO'], [gm.OpenHat, 'HH ABERTO'], [gm.ClosedHat, 'HH FECHADO'], [gm.TomHigh, 'TOM 1'], [gm.TomMid, 'TOM 2'],
-              [gm.TomLow, 'SURDO'], [gm.Snare, 'CAIXA'], [gm.SideStick, 'ARO'], [gm.Kick, 'BUMBO']];
+              [gm.TomLow, 'SURDO'], [gm.HandClap, 'PALMA'], [gm.Snare, 'CAIXA'], [gm.SideStick, 'ARO'], [gm.Kick, 'BUMBO']];
 const cv = $('pat');
 function geom() {
   const w = cv.clientWidth, h = cv.clientHeight, left = 78, top = 22;

@@ -1,6 +1,6 @@
 # Grooves do MRDM-12
 
-118 presets de músicas de cada baterista (visor azul do módulo BATERISTA).
+121 presets de músicas de cada baterista (visor azul do módulo BATERISTA).
 Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~" é estimado.
 
 ## Style Scott (22)
@@ -145,3 +145,11 @@ Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~"
 | Dem Bow | Shabba Ranks | 1990 | 96 | Dembow, hi-hat semicolcheias: dembow de bobby digital | confirmado | Wikipedia Dem Bow / Berklee |
 | Top Ten | Terror Fabulous | 1992 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
 | Sleng Teng Resurrection | Luciano | 2005 | 96 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
+
+## DANCEHALL 2K (3)
+
+| Música | Artista | Ano | BPM | Groove | Crédito | Fonte |
+| --- | --- | --- | --- | --- | --- | --- |
+| Diwali Riddim | Lenky (Steven Marsden) | 2002 | 100 | Rockers, hi-hat semicolcheias: palma 3-3-2, bumbo 4 no chao | padrão aprovado pelo Mastor (nov/2026) | Greensleeves Rhythm Album #27 / Riddim World |
+| Bounce (padrão Dancehall 2K) | Dancehall anos 2000 | 2004 | ~100 | One Drop, hi-hat semicolcheias: bumbo no a do 2, aro no & do 1 | padrão aprovado pelo Mastor (nov/2026) | padrão do MRDM-12 |
+| Digital Pontuado (padrão Dancehall 2K) | Dancehall anos 2000 | 2006 | ~100 | Boom Bap, hi-hat semicolcheias: bumbo inteiro no 3-3-2 | padrão aprovado pelo Mastor (nov/2026) | padrão do MRDM-12 |

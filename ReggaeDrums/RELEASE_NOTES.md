@@ -1,3 +1,15 @@
+## Mastor Reggae Drums MRD-12 2.1 — Dub Station
+
+- **Baterista novo DANCEHALL 2K** (aba DUB DRUMS, 6ª posição da chave): o dancehall dos anos 2000 do Diwali (Lenky, 2002), na contagem com a caixa no 2 e no 4 e a **palma no 3-3-2** por cima
+  - **ROCKERS = DIWALI:** bumbo nos 4 tempos, hi-hat 1/16 com acento no "&" e a conga no TOM 1
+  - **ONE DROP = BOUNCE:** bumbo com a caixa no 2 e no 4 e no "a" do 2, aro no "&" do 1 e do 3, hi-hat só no "&"
+  - **BOOM BAP = DIGITAL PONTUADO:** bumbo inteiro no 3-3-2 e hi-hat x.xx
+  - Reto, sem swing; a semente varia o ghost da palma, o hi-hat aberto e o bumbo no "a" do 4; viradas de palma e caixa em semicolcheias
+  - 3 grooves novos no visor azul (família **DANCEHALL 2K**): Diwali Riddim, Bounce e Digital Pontuado
+- **Palma** (nota 39) na grade PADRÃO e no mapa de NOTAS MIDI
+- **Preset de pads DANCEHALL 2K (PALMA E CONGA):** palma no pad da nota 39 e conga no TOM 1; SINT PALMA e SINT CONGA também na biblioteca do < SAMPLE > e do TIMBRE 2
+- Versão para celular 2.1 com o baterista novo e o preset
+
 ## Mastor Reggae Drums MRD-12 2.0 — Dub Station
 
 - **Nome novo:** o Mastor Dub Battery Reggae DBR passa a se chamar **Mastor Reggae Drums MRD-12** e absorve o Mastor Reggae Drum Machine MRDM-12, que deixa de ser um plugin separado (o MRDM-12 2.7 fica para download como legado). Projetos antigos abrem igual; o instalador apaga a cópia com o nome antigo

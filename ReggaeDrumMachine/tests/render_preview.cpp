@@ -1,5 +1,5 @@
 // Salva uma imagem da interface sem abrir a DAW:
-// ./render_preview interface.png [estilo] [compassos] [semente] [intro|notas|editado] [baterista 0-3] [kit 0-2]
+// ./render_preview interface.png [estilo] [compassos] [semente] [intro|notas|editado] [baterista 0-5] [kit 0-2]
 // ./render_preview troca.txt   -> toca 60 s trocando variação e baterista no meio do tempo e procura notas dobradas
 // ./render_preview grooves.png 0 4 42 groove N  -> confere os presets GROOVES (todos carregam, ficam intactos,
 //                                                  geram notas e voltam do projeto salvo) e salva a tela com o groove N
@@ -30,6 +30,7 @@ int main (int argc, char** argv)
     set ("intro", argc > 5 && juce::String (argv[5]).contains ("intro") ? 1.0f : 0.0f);
     set ("drummer", argc > 6 ? (float) juce::String (argv[6]).getIntValue() : 0.0f);
     set ("kit", argc > 7 ? (float) juce::String (argv[7]).getIntValue() : 0.0f);
+    proc.applyStyleDefaults (argc > 2 ? juce::String (argv[2]).getIntValue() : 0);   // o DANCEHALL 2K tem o bumbo dele
 
     // "algo.txt": teste da troca de padrão tocando (o "embolado" da 1.3)
     if (out.hasFileExtension ("txt"))

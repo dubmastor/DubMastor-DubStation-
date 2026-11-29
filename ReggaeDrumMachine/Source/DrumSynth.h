@@ -72,6 +72,7 @@ public:
             case gm::Kick:      slot->pan = 0.0f;   break;
             case gm::SideStick: slot->pan = -0.12f; break;
             case gm::Snare:     slot->pan = -0.10f; break;
+            case gm::HandClap:  slot->pan = 0.08f;  break;
             case gm::ClosedHat: case gm::PedalHat: case gm::OpenHat: slot->pan = 0.30f; break;
             case gm::TomHigh:   slot->pan = 0.22f;  break;
             case gm::TomMid:    slot->pan = -0.05f; break;
@@ -184,6 +185,20 @@ private:
 
     static float env (double t, double decay) { return (float) std::exp (-t / decay); }
 
+    // envelope da palma: três estalos com 9 ms entre eles e a cauda (como a palma da preview aprovada)
+    static float clapEnv (double t)
+    {
+        float e = 0.0f;
+        for (int k = 0; k < 3; ++k)
+        {
+            const double d = t - 0.009 * k;
+            if (d >= 0.0) e += (float) std::exp (-d / 0.006) * 0.8f;
+        }
+        const double tail = t - 0.027;
+        if (tail >= 0.0) e += (float) std::exp (-tail / 0.06);
+        return e;
+    }
+
     float metal (Voice& v)
     {
         // seis quadradas desafinadas, como o 808: base do hi-hat e do prato
@@ -219,6 +234,12 @@ private:
             {
                 out = square (v, 0, 1250.0) * env (t, 0.010) * 0.6f;
                 end = 0.08;
+                break;
+            }
+            case gm::HandClap:  // palma de teclado: três estalos de ruído e a cauda
+            {
+                out = bandpass (v, noise (v), 1400.0f, 1.6f) * clapEnv (t) * 1.6f;
+                end = 0.25;
                 break;
             }
             case gm::ClosedHat: case gm::PedalHat:   // tique metálico
@@ -334,6 +355,15 @@ private:
                 v.tape = a * v.tape + (1.0f - a) * out;
                 out = v.tape * 1.25f;
                 end = 0.7;
+                break;
+            }
+            case gm::HandClap:
+            {
+                // palma do dancehall 2000 (Diwali): várias mãos — três estalos curtos e uma cauda de sala,
+                // ruído em passa-faixa por volta de 1,2 kHz
+                out = bandpass (v, noise (v), 1250.0f, 1.3f) * clapEnv (t) * 2.2f;
+                out = std::tanh (1.3f * out);
+                end = 0.35;
                 break;
             }
             case gm::ClosedHat:

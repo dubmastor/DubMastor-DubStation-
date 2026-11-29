@@ -25,6 +25,7 @@ const DubDrumsProcessor::Piece DubDrumsProcessor::pieces[DubDrumsProcessor::numP
     { "tom2",  "Tom 2",      dubdrums::gm::TomMid },
     { "tom3",  "Surdo",      dubdrums::gm::TomLow },
     { "crash", "Prato",      dubdrums::gm::Crash },
+    { "clap",  "Palma",      dubdrums::gm::HandClap },   // 2.4: palma do DANCEHALL 2K (no fim: não mexe nos ids antigos)
 };
 
 juce::AudioProcessorValueTreeState::ParameterLayout DubDrumsProcessor::createLayout()
@@ -69,7 +70,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout DubDrumsProcessor::createLay
     layout.add (std::make_unique<AudioParameterInt>  (ParameterID { "channel", 1 }, "Canal MIDI", 1, 16, 10));
 
     // 1.0: baterista, introdução, preview / som interno e mapa de notas
-    choice ("drummer", "Baterista", { "Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "Digikal" }, 0);   // preset inicial: Style Scott
+    choice ("drummer", "Baterista", { "Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "Digikal", "Dancehall 2K" }, 0);   // preset inicial: Style Scott
     choice ("backbeat", "Batida principal", { "Caixa", "Aro", "Caixa + aro" }, 0);
     choice ("kit", "Kit", { "Anos 70 (samples DM)", "Digital (King Jammy / Sleng Teng)" }, 0);
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { "intro", 1 }, u8s ("Virada de introdução"), false));
@@ -172,6 +173,27 @@ void DubDrumsProcessor::parameterChanged (const juce::String&, float)
 
 void DubDrumsProcessor::timerCallback()
 {
+    // DANCEHALL 2K tem o bumbo dele: ao entrar ou sair dele, se a BATIDA PRINCIPAL ainda é a do estilo
+    // (não foi editada nem veio de um groove), troca para o bumbo do estilo com o baterista novo
+    const int dr = juce::roundToInt (apvts.getRawParameterValue ("drummer")->load());
+    if (dr != lastDrummer.load())
+    {
+        const int old = lastDrummer.exchange (dr);
+        if (old >= 0)
+        {
+            const auto st = (dubdrums::Style) juce::jlimit (0, 3, juce::roundToInt (apvts.getRawParameterValue ("style")->load()));
+            const int kick = juce::roundToInt (apvts.getRawParameterValue ("kickBeats")->load());
+            const auto before = dubdrums::defaultKickMask (st, (dubdrums::Drummer) juce::jlimit (0, dubdrums::numDrummers - 1, old));
+            const auto after  = dubdrums::defaultKickMask (st, (dubdrums::Drummer) juce::jlimit (0, dubdrums::numDrummers - 1, dr));
+            if (kick == before && before != after)
+                if (auto* p = apvts.getParameter ("kickBeats"))
+                {
+                    p->beginChangeGesture();
+                    p->setValueNotifyingHost (p->convertTo0to1 ((float) after));
+                    p->endChangeGesture();
+                }
+        }
+    }
     if (dirty.exchange (false))
         regenerate();
 }
@@ -344,6 +366,7 @@ void DubDrumsProcessor::loadGroove (int index)
             p->setValueNotifyingHost (p->convertTo0to1 (value));
             p->endChangeGesture();
         }
+    lastDrummer = -1;   // o groove já traz o bumbo dele
     apvts.state.setProperty ("groove", index, nullptr);
     apvts.state.setProperty ("bank", -1, nullptr);
     clearEdits();
@@ -481,6 +504,7 @@ void DubDrumsProcessor::changeVelocity (int gmNote, double beat, int delta)
 void DubDrumsProcessor::applyStyleDefaults (int styleIndex)
 {
     const auto st = (dubdrums::Style) juce::jlimit (0, 3, styleIndex);
+    const auto dr = (dubdrums::Drummer) juce::jlimit (0, dubdrums::numDrummers - 1, juce::roundToInt (apvts.getRawParameterValue ("drummer")->load()));
     auto set = [this] (const char* id, int v)
     {
         if (auto* p = apvts.getParameter (id))
@@ -490,7 +514,7 @@ void DubDrumsProcessor::applyStyleDefaults (int styleIndex)
             p->endChangeGesture();
         }
     };
-    set ("kickBeats",  dubdrums::defaultKickMask (st));
+    set ("kickBeats",  dubdrums::defaultKickMask (st, dr));
     set ("snareBeats", dubdrums::defaultSnareMask (st));
 }
 
@@ -805,7 +829,10 @@ void DubDrumsProcessor::setStateInformation (const void* data, int size)
 {
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
+        {
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            lastDrummer = -1;   // projeto carregado: o bumbo salvo fica como está
+        }
     dirty = true;
 }
 

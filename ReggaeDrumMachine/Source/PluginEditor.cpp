@@ -527,7 +527,7 @@ void DubDrumsPanel::renderBackground()
 [[maybe_unused]] static const char* kStyleNames[] = { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW" };
 static const char* kHatNames[]   = { "COLCHEIAS", "SEMICOLCHEIAS", "CONTRATEMPO", "TERCINAS", "FLYING CYMBAL", "ABRE NO 1" };
 static const char* kDynNames[]   = { "SUAVE", "MEDIA", "FORTE", "ACENTUADA", "CRESCENDO", "RESPIRANDO" };
-static const char* kDrummerNames[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL" };
+static const char* kDrummerNames[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL", "DANCEHALL 2K" };
 // letreiro do ESTILO: o texto passa como num painel de letras de bar
 static const char* kStyleMarquee[] = { "ROCKERS   *   BUMBO NO 1 E NO 3   *   CAIXA NO 2 E NO 4   *   CHANNEL ONE 1976   *   ",
                                        "ONE DROP   *   BUMBO E CAIXA JUNTOS NO 2 E NO 4   *   O 1 FICA VAZIO   *   ",
@@ -1129,12 +1129,12 @@ void DubDrumsPanel::paint (juce::Graphics& g)
     // ficha do baterista: nome no display e, gravado embaixo, a banda e a assinatura
     {
         static const char* bands[] = { "ROOTS RADICS  -  VOLCANO", "SOUL SYNDICATE  -  AGGROVATORS", "THE WAILERS",
-                                       "SLY & ROBBIE  -  BLACK UHURU", "" };
+                                       "SLY & ROBBIE  -  BLACK UHURU", "", "DANCEHALL ANOS 2000  -  DIWALI" };
         static const char* sigs[]  = { "RETO, ACENTO NO CONTRATEMPO",
                                        "FLYING CYMBAL NO CONTRATEMPO",
                                        "TERCINA QUEBRADA, CAI DO 1",
                                        "ROCKERS: SEMICOLCHEIA E SWISH",
-                                       "" };
+                                       "", "PALMA 3-3-2" };
         const bool mt40 = (choice ("seed") % 2) == 1;
         bands[4] = mt40 ? "MAQUINA: CASIO MT-40  (SEMENTE IMPAR)" : "MAQUINA: OBERHEIM DMX  (SEMENTE PAR)";
         sigs[4]  = mt40 ? "PRESET ROCK DO SLENG TENG 1985" : "DANCEHALL DIGITAL ANOS 80";
@@ -1169,8 +1169,9 @@ namespace
     const GridRow kGridRows[] = {
         { dubdrums::gm::Crash, "PRATO" }, { dubdrums::gm::OpenHat, "HH ABERTO" }, { dubdrums::gm::ClosedHat, "HH FECHADO" },
         { dubdrums::gm::TomHigh, "TOM 1" }, { dubdrums::gm::TomMid, "TOM 2" }, { dubdrums::gm::TomLow, "SURDO" },
-        { dubdrums::gm::Snare, "CAIXA" }, { dubdrums::gm::SideStick, "ARO" }, { dubdrums::gm::Kick, "BUMBO" } };
-    constexpr int kGridNumRows = 9;
+        { dubdrums::gm::HandClap, "PALMA" }, { dubdrums::gm::Snare, "CAIXA" }, { dubdrums::gm::SideStick, "ARO" },
+        { dubdrums::gm::Kick, "BUMBO" } };
+    constexpr int kGridNumRows = 10;
 
     // área das notas dentro do visor PADRÃO (o resto são os nomes e a faixa dos compassos)
     juce::Rectangle<float> gridNotesArea (juce::Rectangle<float> r)
@@ -1593,7 +1594,7 @@ void NoteMapPanel::mouseDown (const juce::MouseEvent& e)
 
 void NoteMapPanel::resized()
 {
-    card = getLocalBounds().withSizeKeepingCentre (600, 520);
+    card = getLocalBounds().withSizeKeepingCentre (600, 560);
     auto a = card.reduced (36, 0);
     a.removeFromTop (92);
     for (int i = 0; i < DubDrumsProcessor::numPieces; ++i)
@@ -1688,8 +1689,8 @@ void DrummerSwitch::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWh
 
 void DrummerSwitch::paint (juce::Graphics& g)
 {
-    static const char* first[] = { "STYLE", "SANTA", "CARLTON", "SLY", "DIGI" };
-    static const char* last[]  = { "SCOTT", "DAVIS", "BARRETT", "DUNBAR", "KAL" };
+    static const char* first[] = { "STYLE", "SANTA", "CARLTON", "SLY", "DIGI", "DANCE" };
+    static const char* last[]  = { "SCOTT", "DAVIS", "BARRETT", "DUNBAR", "KAL", "HALL 2K" };
     const auto c = centre();
     const float r = radius();
     const int sel = juce::jlimit (0, dubdrums::numDrummers - 1, index());
@@ -2181,7 +2182,7 @@ void GrooveSelector::step (int delta)
 void GrooveSelector::showList()
 {
     // ORGANIZAR POR: BATERISTA (fase da carreira) ou ESTILO (a família do groove, de todos os bateristas)
-    static const char* names[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL (MAQUINAS)" };
+    static const char* names[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL (MAQUINAS)", "DANCEHALL 2K" };
     enum { kByDrummer = 9001, kByStyle = 9002 };
     const int current = proc.getGroove(), mode = viewMode();
     juce::PopupMenu menu;
@@ -2274,7 +2275,7 @@ void GrooveSelector::showList()
 void GrooveSelector::showList()
 {
     juce::PopupMenu menu;
-    static const char* names[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL (MAQUINAS)" };
+    static const char* names[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL (MAQUINAS)", "DANCEHALL 2K" };
     const int current = proc.getGroove();
     for (int d = 0; d < dubdrums::numDrummers; ++d)
     {

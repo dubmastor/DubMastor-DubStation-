@@ -14,6 +14,7 @@ namespace gm
     constexpr int Kick       = 36;
     constexpr int SideStick  = 37; // aro / cross-stick
     constexpr int Snare      = 38;
+    constexpr int HandClap   = 39; // palma (Dancehall 2K)
     constexpr int ClosedHat  = 42;
     constexpr int PedalHat   = 44;
     constexpr int OpenHat    = 46;
@@ -45,9 +46,16 @@ enum class Dynamics   { Soft = 0, Medium, Loud, Accented, Crescendo, Breathing }
 //  - DIGIKAL: o "baterista" máquina do dancehall digital. Semente ímpar: Casio MT-40 (o preset
 //    "Rock" do Under Mi Sleng Teng, com o fill de semicolcheias de caixa); semente par: Oberheim DMX
 //    (hi-hat de semicolcheia, caixa com aro, viradas de tom em semicolcheia). Sempre no tempo de máquina.
-// (ordem fixa: o índice é salvo nos projetos; Sly entrou na 1.4 e o DIGIKAL na 2.0)
-enum class Drummer    { StyleScott = 0, SantaDavis, CarltonBarrett, SlyDunbar, Digikal };
-constexpr int numDrummers = 5;
+//  - DANCEHALL 2K: o dancehall dos anos 2000 (Diwali, Lenky 2002). Caixa no 2 e no 4 e, por cima, a palma
+//    no 3-3-2 (o "a" do 1, o "&" do 2, o "a" do 3 e o "&" do 4). Cada estilo vira um padrão:
+//    Rockers = DIWALI (bumbo nos 4 tempos, hi-hat 1/16, conga no tom 1), One Drop = BOUNCE (bumbo com a caixa
+//    e no "a" do 2, aro, hi-hat no "&"), Boom Bap = DIGITAL PONTUADO (bumbo inteiro no 3-3-2). Reto, sem swing.
+// (ordem fixa: o índice é salvo nos projetos; Sly entrou na 1.4, o DIGIKAL na 2.0 e o DANCEHALL 2K na 2.4)
+enum class Drummer    { StyleScott = 0, SantaDavis, CarltonBarrett, SlyDunbar, Digikal, Dancehall2K };
+constexpr int numDrummers = 6;
+
+// bumbo principal do estilo para o baterista (o DANCEHALL 2K tem o dele)
+uint8_t defaultKickMask (Style, Drummer);
 
 // Batida principal (o "3" do one drop/rockers/steppa): caixa, aro (cross-stick) ou os dois juntos
 enum class Backbeat   { Snare = 0, Rim, Both };

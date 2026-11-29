@@ -25,7 +25,7 @@ int main()
     {
         Settings s;
         s.style = (Style) style;
-        s.kickMask = defaultKickMask (s.style); s.snareMask = defaultSnareMask (s.style);
+        s.kickMask = defaultKickMask (s.style, (Drummer) drummer); s.snareMask = defaultSnareMask (s.style);
         if (k == 5) { s.kickMask = 0x83; s.snareMask = 0x50; }
         s.drummer = (Drummer) drummer;
         s.hatPattern = (HatPattern) hat;

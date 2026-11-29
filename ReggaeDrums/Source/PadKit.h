@@ -17,7 +17,7 @@ inline const PadInfo pads[numPads] = {
     { "BUMBO 1",    0 },   // 36
     { "ARO",        0 },   // 37
     { "CAIXA 1",    0 },   // 38
-    { "CAIXA 2",    0 },   // 39
+    { "CAIXA 2",    0 },   // 39 (palma no preset DANCEHALL 2K)
     { "CAIXA 3",    0 },   // 40
     { "BUMBO 2",    0 },   // 41
     { "HH FECHADO", 1 },   // 42
@@ -116,6 +116,15 @@ inline const std::vector<FactoryPreset>& factoryPresets()
               { 6, 37 }, { 8, 37 }, { 10, 38 },                // hi-hats
               { 7, 39 }, { 11, 40 }, { 14, 41 },               // surdo e tons
               { 13, 42 } } },                                  // prato
+        // DANCEHALL 2K (Diwali, Lenky 2002): a palma no pad da nota 39 e a conga no TOM 1 (nota 50),
+        // as duas peças que o baterista DANCEHALL 2K da aba DUB DRUMS toca a mais
+        { "DANCEHALL 2K (PALMA E CONGA)", [] (auto set)
+            {
+                set (3, P::sustain, 0.0f);  set (3, P::decay, 220.0f); set (3, P::level, 1.0f);
+                set (14, P::sustain, 0.0f); set (14, P::decay, 260.0f); set (14, P::level, -3.0f);
+                set (6, P::sustain, 0.0f);  set (6, P::decay, 90.0f);
+            },
+            { { 3, 43 }, { 14, 44 } } },                     // SINT PALMA, SINT CONGA
     };
     return list;
 }
