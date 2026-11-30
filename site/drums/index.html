@@ -134,6 +134,10 @@ canvas#pat{display:block;min-width:760px;width:100%;height:250px;touch-action:pa
 /* faixa de console anos 70 (oliva do MRDM-12) */
 header{margin:-12px -12px 18px;padding:16px 16px 18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),#6f7a4a;border-bottom:3px solid #3c4426;box-shadow:0 1px 0 rgba(255,255,255,.25),0 4px 6px -2px rgba(0,0,0,.25)}
 header h1{color:#f3e6c8}header .sub{color:rgba(243,230,200,.75)}header .flag{display:none}
+.riddim{display:grid;grid-template-columns:40px 1fr 40px;gap:6px;align-items:center;margin-top:6px}
+.riddim.hidden{display:none}
+.riddim button{height:36px;border:0;border-radius:4px;background:#1a1512;color:#f2a93b;font-size:16px;cursor:pointer}
+.riddim .display{height:36px;justify-content:center;font-size:13px;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -148,6 +152,7 @@ header h1{color:#f3e6c8}header .sub{color:rgba(243,230,200,.75)}header .flag{dis
     <div class="display marquee" id="styleDisp"><span id="marq"></span></div>
     <div class="lbl">ESCOLHA O ESTILO</div>
     <div class="btns c3" id="style"></div>
+    <div class="riddim hidden" id="riddimRow"><button id="rdPrev" aria-label="riddim anterior">◀</button><div class="display" id="rdName">DIWALI</div><button id="rdNext" aria-label="próximo riddim">▶</button></div>
     <div class="lbl">BATIDA PRINCIPAL</div>
     <div class="beatgrid" id="beat"></div>
     <div class="lbl">SOM DA CAIXA</div>
@@ -248,15 +253,18 @@ const $ = (id) => document.getElementById(id);
 // ---------------------------------------------------------------- estado (igual aos parâmetros do plugin)
 const st = Object.assign({ style: 0, kickMask: 0x11, snareMask: 0x44, bars: 4, hatPattern: 1, swing: 0, swingAll: true, dynamics: 1,
   rndKick: 15, rndSnare: 25, rndHat: 30, rndPerc: 20, drummer: 0, backbeat: 0, kit: 0, fill: false, intro: false, seed: 1,
-  bpm: 75, volume: 70, channel: 10, colorMidi: true }, load());
+  bpm: 75, volume: 70, channel: 10, colorMidi: true, dhVariant: 0 }, load());
+// 2.2 → 2.3: o riddim do baterista DANCEHALL 2K (1 Applause … 5 Fiesta) virou o estilo DANCEHALL 2K (4 … 8)
+if (st.dhVariant > 0 && st.style !== 4) { st.style = 4; st.dhVariant = Math.min(8, st.dhVariant + 3); }
 function load() { try { return JSON.parse(localStorage.getItem('mddm12') || '{}'); } catch (e) { return {}; } }
 function save() { try { localStorage.setItem('mddm12', JSON.stringify(st)); } catch (e) {} }
 
-const STYLE_NAMES = ['ROCKERS', 'ONE DROP', 'BOOM BAP', 'DEMBOW'];
+const STYLE_NAMES = ['ROCKERS', 'ONE DROP', 'BOOM BAP', 'DEMBOW', 'DANCEHALL 2K'];
 const MARQUEE = ['ROCKERS  ✱  BUMBO NO 1 E NO 3  ✱  CAIXA NO 2 E NO 4  ✱  CHANNEL ONE 1976  ✱',
                  'ONE DROP  ✱  BUMBO E CAIXA JUNTOS NO 2 E NO 4  ✱  O 1 FICA VAZIO  ✱',
                  'BOOM BAP  ✱  HIP-HOP ANOS 90  ✱  BUMBO NO 1, E DO 2, E DO 3  ✱  CAIXA NO 2 E NO 4  ✱',
-                 'DEMBOW  ✱  STEELY & CLEVIE 1989  ✱  BUMBO NOS 4 TEMPOS  ✱  CAIXA BOOM-CH-BOOM-CHICK  ✱'];
+                 'DEMBOW  ✱  STEELY & CLEVIE 1989  ✱  BUMBO NOS 4 TEMPOS  ✱  CAIXA BOOM-CH-BOOM-CHICK  ✱',
+                 'DANCEHALL 2K  ✱  ANOS 2000  ✱  PALMA NO 3-3-2  ✱  CAIXA NO 2 E NO 4  ✱'];
 const DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL', 'DANCEHALL 2K'];
 const SHORT = ['SCOTT', 'SANTA', 'CARLTON', 'SLY', 'DIGIKAL', 'DH 2K'];
 const BANDS = ['ROOTS RADICS · VOLCANO', 'SOUL SYNDICATE · AGGROVATORS', 'THE WAILERS', 'SLY & ROBBIE · BLACK UHURU', '', 'DANCEHALL ANOS 2000 · DIWALI'];
@@ -269,7 +277,7 @@ const barColor = (bar) => BAR_COLORS[bar < 0 ? 0 : 1 + (bar % 4)];
 function settings() {
   return { style: st.style, kickMask: st.kickMask, snareMask: st.snareMask, bars: st.bars, hatPattern: st.hatPattern, swing: st.swing,
     swingAll: st.swingAll, dynamics: st.dynamics, randKick: st.rndKick / 100, randSnare: st.rndSnare / 100, randHat: st.rndHat / 100,
-    randPerc: st.rndPerc / 100, drummer: st.drummer, backbeat: st.backbeat, machine: st.kit === 1, fill: st.fill, intro: st.intro, seed: st.seed, dhVariant: st.dhVariant || 0 };
+    randPerc: st.rndPerc / 100, drummer: st.drummer, backbeat: st.backbeat, machine: st.kit === 1, fill: st.fill, intro: st.intro, seed: st.seed, dhVariant: st.style === 4 ? (st.dhVariant || 0) : 0 };
 }
 const keyOf = () => JSON.stringify(settings());
 
@@ -511,14 +519,12 @@ const GROOVES = window.MDDM_GROOVES || [];
 const GROOVE_DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL (MÁQUINAS)', 'DANCEHALL 2K'];
 const grooveValues = (g) => ({ drummer: g.drummer, style: g.style, kickMask: g.kick, snareMask: g.snare, backbeat: g.backbeat,
   hatPattern: g.hat, swing: g.swing, swingAll: g.swingAll, dynamics: g.dyn, rndKick: g.rnd[0], rndSnare: g.rnd[1], rndHat: g.rnd[2],
-  rndPerc: g.rnd[3], fill: g.fill, intro: g.intro, kit: g.kit, bars: g.bars, seed: g.seed, bpm: g.bpm,
-  dhVariant: g.variant || 0 });
+  rndPerc: g.rnd[3], fill: g.fill, intro: g.intro, kit: g.kit, bars: g.bars, seed: g.seed, bpm: g.bpm });
 function grooveIntact(S) {
   const g = GROOVES[S.groove]; if (!g) return false;
   const v = grooveValues(g);
   return Object.keys(v).every((k) => {
     if (k === 'kit' && S.kit === undefined) return !!S.machine === (g.kit === 1);
-    if (k === 'dhVariant') return (S.dhVariant || 0) === v[k];
     return S[k] === v[k] || (typeof v[k] === 'boolean' && !!S[k] === v[k]);
   });
 }
@@ -578,7 +584,13 @@ riddimBankMenu($('bank'), {
   onPick: (e, i) => { bankPick = i; loadGroove(e.groove); st.bpm = e.bpm; $('bpm').value = st.bpm; save(); regenerate(); refresh(); },
 });
 
-buttons('style', STYLE_NAMES, 'style', (i) => { st.kickMask = G.defaultKickMaskFor(i, st.drummer); st.snareMask = G.defaultSnareMask(i); st.dhVariant = 0; });
+buttons('style', STYLE_NAMES, 'style', (i) => {
+  if (i === 4) { st.kickMask = G.dancehallKickMask(st.dhVariant || 0); st.snareMask = G.dancehallSnareMask(st.dhVariant || 0); return; }
+  st.kickMask = G.defaultKickMaskFor(i, st.drummer); st.snareMask = G.defaultSnareMask(i); });
+// estilo DANCEHALL 2K: ◀ ▶ trocam o riddim e carregam a BATIDA PRINCIPAL dele
+const stepRiddim = (dir) => { const n = G.numDancehallVariants; st.style = 4; st.dhVariant = ((st.dhVariant || 0) + dir + n) % n;
+  st.kickMask = G.dancehallKickMask(st.dhVariant); st.snareMask = G.dancehallSnareMask(st.dhVariant); changed(); };
+$('rdPrev').onclick = () => stepRiddim(-1); $('rdNext').onclick = () => stepRiddim(1);
 buttons('backbeat', ['CAIXA', 'ARO', 'AMBOS'], 'backbeat');
 // DANCEHALL 2K tem o bumbo dele: se a BATIDA PRINCIPAL ainda é a do estilo, troca junto (igual ao plugin)
 let prevDrummer = st.drummer;
@@ -652,14 +664,16 @@ function refresh() {
   sel('style', st.style); sel('backbeat', st.backbeat); sel('drummer', st.drummer); sel('hat', st.hatPattern);
   sel('swing', st.swing); sel('dyn', st.dynamics); sel('kit', st.kit);
   for (const id of ['fill', 'intro', 'swingAll', 'colorMidi']) $(id).classList.toggle('on', st[id]);
-  $('marq').textContent = (MARQUEE[st.style] + '   ').repeat(2);
+  $('marq').textContent = ((st.style === 4 ? 'DANCEHALL 2K  ✱  RIDDIM ' + G.dancehallVariantName(st.dhVariant || 0) + '  ✱' : MARQUEE[st.style]) + '   ').repeat(2);
+  $('riddimRow').classList.toggle('hidden', st.style !== 4);
+  $('rdName').textContent = G.dancehallVariantName(st.dhVariant || 0);
   $('drumDisp').textContent = DRUMMERS[st.drummer];
   $('hatDisp').textContent = HATS[st.hatPattern]; $('dynDisp').textContent = DYNS[st.dynamics];
   $('barsVal').textContent = st.bars + (st.bars === 1 ? ' COMPASSO' : ' COMPASSOS');
   const mt40 = st.seed % 2 === 1;
   showGroove(st, st.drummer === 4 ? (mt40 ? 'MÁQUINA: CASIO MT-40 (SEMENTE ÍMPAR)' : 'MÁQUINA: OBERHEIM DMX (SEMENTE PAR)')
                                   : BANDS[st.drummer] + ' · ' + (st.kit === 1 ? 'KIT DIGITAL'
-                                    : st.drummer === 5 && st.dhVariant > 0 ? 'RIDDIM: ' + G.dancehallVariantName(st.dhVariant) : SIGS[st.drummer]));
+                                    : SIGS[st.drummer]));
   document.querySelectorAll('#beat .cell').forEach((c) => {
     const m = c.dataset.row === '0' ? st.kickMask : st.snareMask; c.classList.toggle('on', ((m >> c.dataset.i) & 1) === 1);
   });

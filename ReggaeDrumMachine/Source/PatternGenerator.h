@@ -28,7 +28,8 @@ namespace gm
 //  - Rockers : bumbo no 1 e no 3, caixa no 2 e no 4 (o rockers dos Roots Radics / Style Scott)
 //  - One Drop: bumbo e caixa juntos no 2 e no 4 (o 1 e o 3 ficam vazios)
 //  - Boom Bap: hip-hop dos anos 90, bumbo no 1, no "e" do 2 e no "e" do 3, caixa no 2 e no 4
-enum class Style      { Rockers = 0, OneDrop, BoomBap, Dembow };
+enum class Style      { Rockers = 0, OneDrop, BoomBap, Dembow, Dancehall2K };   // DANCEHALL 2K entrou na MRD-12 2.3
+constexpr int numStyles = 5;
 
 // Bumbo e caixa principais editáveis: 8 posições de colcheia por compasso (bit 0 = "1", bit 1 = "1 e", ...)
 uint8_t defaultKickMask  (Style);
@@ -86,13 +87,16 @@ struct Settings
     bool     strict = false;  // reggae "de livro": caixa só na batida principal (sem ghost notes, flam nem
                               // assinatura de caixa do baterista); usado pelo MRM-0420
     uint32_t seed = 1;
-    // DANCEHALL 2K: 0 = o padrão do estilo (Diwali / Bounce / Digital Pontuado / Dembow 2K);
-    // 1..5 = riddim dos anos 2000 com o padrão próprio (dancehallVariantName)
+    // estilo DANCEHALL 2K: qual riddim (dancehallVariantName); vale para qualquer baterista
     int      dhVariant = 0;
 };
 
-constexpr int numDancehallVariants = 6;   // inclui o 0 (padrão do estilo)
+// riddims do estilo DANCEHALL 2K: 0 Diwali, 1 Bounce, 2 Digital Pontuado, 3 Dembow 2K, 4 Applause, 5 Buzz,
+// 6 Coolie Dance, 7 Mad Antz, 8 Fiesta (a ordem é salva nos projetos: só acrescentar no fim)
+constexpr int numDancehallVariants = 9;
 const char* dancehallVariantName (int v);
+uint8_t dancehallKickMask  (int v);   // colcheias do bumbo do riddim (BATIDA PRINCIPAL)
+uint8_t dancehallSnareMask (int v);   // colcheias da caixa do riddim
 
 struct NoteEvent
 {

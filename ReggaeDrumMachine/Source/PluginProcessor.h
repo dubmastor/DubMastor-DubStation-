@@ -78,6 +78,7 @@ public:
 
     void newVariation();                          // sorteia uma nova semente (e o preview recomeça do início)
     void applyStyleDefaults (int styleIndex);     // bumbo e caixa do estilo na BATIDA PRINCIPAL
+    void applyRiddim (int riddim);                // estilo DANCEHALL 2K com o riddim escolhido
     static constexpr int kAllBars = -2;           // bar: -1 = intro, 0..3 = compasso, kAllBars = tudo
     bool writeMidiFile (const juce::File& target, int bar = kAllBars) const;
     juce::String suggestedFileName (int bar = kAllBars) const;

@@ -1,6 +1,6 @@
 # Grooves do MRDM-12
 
-127 presets de músicas de cada baterista (visor azul do módulo BATERISTA).
+118 presets de músicas de cada baterista (visor azul do módulo BATERISTA).
 Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~" é estimado.
 
 ## Style Scott (22)
@@ -146,16 +146,7 @@ Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~"
 | Top Ten | Terror Fabulous | 1992 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
 | Sleng Teng Resurrection | Luciano | 2005 | 96 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
 
-## DANCEHALL 2K (9)
+## DANCEHALL 2K (0)
 
 | Música | Artista | Ano | BPM | Groove | Crédito | Fonte |
 | --- | --- | --- | --- | --- | --- | --- |
-| Diwali Riddim | Lenky (Steven Marsden) | 2002 | 100 | Rockers, hi-hat semicolcheias: palma 3-3-2, bumbo 4 no chao | padrão aprovado pelo Mastor (nov/2026) | Greensleeves Rhythm Album #27 / Riddim World |
-| Bounce (padrão Dancehall 2K) | Dancehall anos 2000 | 2004 | ~100 | One Drop, hi-hat semicolcheias: bumbo no a do 2, aro no & do 1 | padrão aprovado pelo Mastor (nov/2026) | padrão do MRDM-12 |
-| Digital Pontuado (padrão Dancehall 2K) | Dancehall anos 2000 | 2006 | ~100 | Boom Bap, hi-hat semicolcheias: bumbo inteiro no 3-3-2 | padrão aprovado pelo Mastor (nov/2026) | padrão do MRDM-12 |
-| Dembow 2K (padrão Dancehall 2K) | Dancehall anos 2000 | 2008 | ~100 | Dembow, hi-hat semicolcheias: dembow + palma no 2 e no 4 | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | padrão do MRDM-12 |
-| Applause Riddim | Jah Snowcone | 2004 | ~100 | Rockers, hi-hat semicolcheias: palma insistente no 2 e no 4 | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Electronic Beats: Genre Guide Dancehall; Stereogum |
-| Buzz Riddim | Black Shadow | 2001 | ~100 | One Drop, hi-hat semicolcheias: one drop rapido, aro no & | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Miami New Times (Troyton Rami) |
-| Coolie Dance Riddim | Scatta Burrell | 2003 | ~100 | Boom Bap, hi-hat semicolcheias: bumbo e palma 3-3-2, conga | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Riddim World; Miami New Times |
-| Mad Antz Riddim | Don Corleon | 2002 | ~100 | Boom Bap, hi-hat semicolcheias: hi-hat aberto no & | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Riddim World; Sleek Jamaica |
-| Fiesta Riddim | Dave Kelly | 2003 | 94 | Rockers, hi-hat semicolcheias: bumbo 1, 3 e & do 3, aro | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Riddim World (94 BPM) |

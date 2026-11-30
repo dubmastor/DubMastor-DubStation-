@@ -1,4 +1,4 @@
-# Mastor Reggae Drums MRD-12 2.2 — Dub Station
+# Mastor Reggae Drums MRD-12 2.3 — Dub Station
 
 *(antigo Mastor Dub Battery Reggae DBR: agora com o Mastor Reggae Drum Machine MRDM-12 inteiro na aba DUB DRUMS)*
 
@@ -8,11 +8,11 @@ Dub Station (painel creme, laterais de madeira, plaquetas pretas). Já vem com o
 
 ![Aba BATTERY](docs/interface.png)
 
-**[⬇️ Windows (instalador .exe)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.2/MRD-12-Windows-Instalador.exe)** ·
-**[⬇️ macOS (instalador .pkg)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.2/MRD-12-macOS-Instalador.pkg)** ·
+**[⬇️ Windows (instalador .exe)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-Windows-Instalador.exe)** ·
+**[⬇️ macOS (instalador .pkg)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-macOS-Instalador.pkg)** ·
 **[▶ Tocar no navegador](https://dubmastor.github.io/DubMastor-DubStation-/battery/)**
 
-Sem instalador: [zip Windows](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.2/MRD-12-Windows.zip) · [zip Mac](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.2/MRD-12-macOS.zip)
+Sem instalador: [zip Windows](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-Windows.zip) · [zip Mac](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-macOS.zip)
 
 ## Instalação
 - **Mac:** abra o `.pkg` (se o macOS avisar que é de desenvolvedor não identificado, clique com o botão direito → **Abrir**).
