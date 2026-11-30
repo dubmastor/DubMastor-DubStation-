@@ -269,7 +269,7 @@ const barColor = (bar) => BAR_COLORS[bar < 0 ? 0 : 1 + (bar % 4)];
 function settings() {
   return { style: st.style, kickMask: st.kickMask, snareMask: st.snareMask, bars: st.bars, hatPattern: st.hatPattern, swing: st.swing,
     swingAll: st.swingAll, dynamics: st.dynamics, randKick: st.rndKick / 100, randSnare: st.rndSnare / 100, randHat: st.rndHat / 100,
-    randPerc: st.rndPerc / 100, drummer: st.drummer, backbeat: st.backbeat, machine: st.kit === 1, fill: st.fill, intro: st.intro, seed: st.seed };
+    randPerc: st.rndPerc / 100, drummer: st.drummer, backbeat: st.backbeat, machine: st.kit === 1, fill: st.fill, intro: st.intro, seed: st.seed, dhVariant: st.dhVariant || 0 };
 }
 const keyOf = () => JSON.stringify(settings());
 
@@ -511,12 +511,14 @@ const GROOVES = window.MDDM_GROOVES || [];
 const GROOVE_DRUMMERS = ['STYLE SCOTT', 'SANTA DAVIS', 'CARLTON BARRETT', 'SLY DUNBAR', 'DIGIKAL (MÁQUINAS)', 'DANCEHALL 2K'];
 const grooveValues = (g) => ({ drummer: g.drummer, style: g.style, kickMask: g.kick, snareMask: g.snare, backbeat: g.backbeat,
   hatPattern: g.hat, swing: g.swing, swingAll: g.swingAll, dynamics: g.dyn, rndKick: g.rnd[0], rndSnare: g.rnd[1], rndHat: g.rnd[2],
-  rndPerc: g.rnd[3], fill: g.fill, intro: g.intro, kit: g.kit, bars: g.bars, seed: g.seed, bpm: g.bpm });
+  rndPerc: g.rnd[3], fill: g.fill, intro: g.intro, kit: g.kit, bars: g.bars, seed: g.seed, bpm: g.bpm,
+  dhVariant: g.variant || 0 });
 function grooveIntact(S) {
   const g = GROOVES[S.groove]; if (!g) return false;
   const v = grooveValues(g);
   return Object.keys(v).every((k) => {
     if (k === 'kit' && S.kit === undefined) return !!S.machine === (g.kit === 1);
+    if (k === 'dhVariant') return (S.dhVariant || 0) === v[k];
     return S[k] === v[k] || (typeof v[k] === 'boolean' && !!S[k] === v[k]);
   });
 }
@@ -576,7 +578,7 @@ riddimBankMenu($('bank'), {
   onPick: (e, i) => { bankPick = i; loadGroove(e.groove); st.bpm = e.bpm; $('bpm').value = st.bpm; save(); regenerate(); refresh(); },
 });
 
-buttons('style', STYLE_NAMES, 'style', (i) => { st.kickMask = G.defaultKickMaskFor(i, st.drummer); st.snareMask = G.defaultSnareMask(i); });
+buttons('style', STYLE_NAMES, 'style', (i) => { st.kickMask = G.defaultKickMaskFor(i, st.drummer); st.snareMask = G.defaultSnareMask(i); st.dhVariant = 0; });
 buttons('backbeat', ['CAIXA', 'ARO', 'AMBOS'], 'backbeat');
 // DANCEHALL 2K tem o bumbo dele: se a BATIDA PRINCIPAL ainda é a do estilo, troca junto (igual ao plugin)
 let prevDrummer = st.drummer;
@@ -656,7 +658,8 @@ function refresh() {
   $('barsVal').textContent = st.bars + (st.bars === 1 ? ' COMPASSO' : ' COMPASSOS');
   const mt40 = st.seed % 2 === 1;
   showGroove(st, st.drummer === 4 ? (mt40 ? 'MÁQUINA: CASIO MT-40 (SEMENTE ÍMPAR)' : 'MÁQUINA: OBERHEIM DMX (SEMENTE PAR)')
-                                  : BANDS[st.drummer] + ' · ' + (st.kit === 1 ? 'KIT DIGITAL' : SIGS[st.drummer]));
+                                  : BANDS[st.drummer] + ' · ' + (st.kit === 1 ? 'KIT DIGITAL'
+                                    : st.drummer === 5 && st.dhVariant > 0 ? 'RIDDIM: ' + G.dancehallVariantName(st.dhVariant) : SIGS[st.drummer]));
   document.querySelectorAll('#beat .cell').forEach((c) => {
     const m = c.dataset.row === '0' ? st.kickMask : st.snareMask; c.classList.toggle('on', ((m >> c.dataset.i) & 1) === 1);
   });

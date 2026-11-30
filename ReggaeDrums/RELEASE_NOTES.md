@@ -1,3 +1,12 @@
+## Mastor Reggae Drums MRD-12 2.2 — Dub Station
+
+- **DANCEHALL 2K com 9 grooves** (visor azul, família DANCEHALL 2K): 6 novos, aprovados pelo Mastor
+  - **Dembow 2K:** estilo DEMBOW com a palma marcando o 2 e o 4
+  - **Riddims com padrão próprio** (bumbo, caixa no 2 e no 4, palma, aro, conga e hi-hat): **Applause** (Jah Snowcone 2004), **Buzz** (Black Shadow 2001), **Coolie Dance** (Scatta 2003), **Mad Antz** (Don Corleon 2002) e **Fiesta** (Dave Kelly 2003, 94 BPM)
+  - São interpretações do clima de cada riddim, não transcrições das gravações
+  - A ficha do baterista mostra o riddim carregado; trocar o ESTILO volta para o padrão do estilo
+- Versão para celular 2.2 com os mesmos grooves
+
 ## Mastor Reggae Drums MRD-12 2.1 — Dub Station
 
 - **Baterista novo DANCEHALL 2K** (aba DUB DRUMS, 6ª posição da chave): o dancehall dos anos 2000 do Diwali (Lenky, 2002), na contagem com a caixa no 2 e no 4 e a **palma no 3-3-2** por cima

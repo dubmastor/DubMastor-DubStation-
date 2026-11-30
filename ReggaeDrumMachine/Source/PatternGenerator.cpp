@@ -266,6 +266,10 @@ namespace
             {
                 for (int st : { 3, 6, 11, 14 })
                     addBackbeat (b, stepPos (bar, st), s.backbeat, (st == 3 || st == 11) ? 104 : 96);
+                // DANCEHALL 2K no DEMBOW ("DEMBOW 2K"): a palma marca o 2 e o 4 por cima da figura do dembow
+                if (s.drummer == Drummer::Dancehall2K)
+                    for (int st : { 4, 12 })
+                        b.add (stepPos (bar, st), gm::HandClap, 108, 0.0625);
                 if (s.strict) continue;
                 if ((lastBar && s.bars > 1) || rng.chance (0.20 + r * 0.40))
                     for (int st : { 12, 13, 15 })
@@ -767,7 +771,7 @@ namespace
                     b.add (stepPos (bar, 15), gm::TomHigh, (int) rng.range (96, 112));
 
         // DANCEHALL 2K / DIWALI: a conga do take original do Lenky, no tom 1
-        if (s.drummer == Drummer::Dancehall2K && s.style == Style::Rockers)
+        if (s.drummer == Drummer::Dancehall2K && s.dhVariant == 0 && s.style == Style::Rockers)
             for (int bar = 0; bar < s.bars; ++bar)
                 for (int st : { 2, 7, 10, 15 })
                     b.add (stepPos (bar, st), gm::TomHigh, st == 2 || st == 10 ? 82 : 72, 0.0625);
@@ -857,6 +861,55 @@ namespace
     }
 } // namespace
 
+namespace
+{
+    // DANCEHALL 2K, riddims dos anos 2000 (aprovados pelo Mastor em 29/11/2026). Uma linha de 16 passos por peça,
+    // na contagem com a caixa no 2 e no 4; é uma interpretação do clima de cada riddim, não transcrição da gravação.
+    struct DhVariant { const char* name; const char *kick, *snare, *clap, *rim, *conga, *hat, *open; };
+    const DhVariant kDhVariants[numDancehallVariants] =
+    {
+        { "PADRAO DO ESTILO", "", "", "", "", "", "", "" },
+        { "APPLAUSE",     "x...x...x...x...", "....x.......x...", "....x..x....x..x", "",                 "",                 "x.x.x.x.x.x.x.x.", "" },
+        { "BUZZ",         "....x.......x..x", "....x.......x...", "",                 "..x...x...x...x.", "",                 "xxxxxxxxxxxxxxxx", "" },
+        { "COOLIE DANCE", "x..x..x.x..x..x.", "....x.......x...", "...x..x....x..x.", "",                 "..x.x..x..x.x..x", "x.x.x.x.x.x.x.x.", "" },
+        { "MAD ANTZ",     "x.....x.x.....x.", "....x.......x...", "",                 "",                 "",                 "xx.xxx.xxx.xxx.x", "..x...x...x...x." },
+        { "FIESTA",       "x.......x.x.....", "....x.......x...", "",                 "..x.......x.....", "",                 "x.x.x.x.x.x.x.x.", "" },
+    };
+
+    bool on (const char* line, int st) { return line[0] != 0 && line[st] == 'x'; }
+
+    void buildDancehallVariant (Builder& b, Rng& rng)
+    {
+        const auto& s = b.s;
+        const auto& v = kDhVariants[std::clamp (s.dhVariant, 1, numDancehallVariants - 1)];
+        for (int bar = 0; bar < s.bars; ++bar)
+        {
+            const bool lastBar = bar == s.bars - 1;
+            for (int st = 0; st < kStepsPerBar; ++st)
+            {
+                const double t = stepPos (bar, st);
+                // bumbo: as colcheias vêm da BATIDA PRINCIPAL (o groove já traz a do riddim, e dá para editar);
+                // as semicolcheias, da tabela do riddim
+                const bool kick = (st % 2 == 0) ? maskHas (s.kickMask, st / 2) : on (v.kick, st);
+                if (kick) b.add (t, gm::Kick, st % 4 == 0 ? 108 : 100);
+                if (on (v.snare, st)) addBackbeat (b, t, s.backbeat, 112);
+                if (on (v.clap, st))  b.add (t, gm::HandClap, (st == 4 || st == 12 || st == 3 || st == 11) ? 106 : 96, 0.0625);
+                if (on (v.rim, st))   b.add (t, gm::SideStick, 84, 0.0625);
+                if (on (v.conga, st)) b.add (t, gm::TomHigh, st % 4 == 2 ? 82 : 72, 0.0625);
+                if (on (v.open, st))  b.add (t, gm::OpenHat, 92, 0.2);
+                else if (on (v.hat, st))
+                    b.add (t, gm::ClosedHat, st % 4 == 2 ? 100 : (st % 4 == 0 ? 72 : 52), 0.0625);
+            }
+            if (s.strict) continue;
+            // ghost da palma no "a" do 4, chamando o compasso seguinte
+            if (v.clap[0] && ! lastBar && rng.chance (s.randSnare * 0.35))
+                b.add (stepPos (bar, 15), gm::HandClap, (int) rng.range (52, 70), 0.0625);
+        }
+    }
+} // namespace
+
+const char* dancehallVariantName (int v) { return kDhVariants[std::clamp (v, 0, numDancehallVariants - 1)].name; }
+
 Pattern generate (const Settings& in)
 {
     Settings s = in;
@@ -873,9 +926,14 @@ Pattern generate (const Settings& in)
     Rng humanRng (s.seed * 7919u + 5u);
     Rng introRng (s.seed * 7919u + 6u);
 
-    buildKick  (b, kickRng);
-    buildSnare (b, snareRng);
-    buildHats  (b, hatRng);
+    if (s.drummer == Drummer::Dancehall2K && s.dhVariant > 0)
+        buildDancehallVariant (b, snareRng);   // riddim com padrão próprio (bumbo, caixa, palma, aro, conga e hi-hat)
+    else
+    {
+        buildKick  (b, kickRng);
+        buildSnare (b, snareRng);
+        buildHats  (b, hatRng);
+    }
     buildPerc  (b, percRng);
 
     Pattern p;

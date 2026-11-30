@@ -86,7 +86,13 @@ struct Settings
     bool     strict = false;  // reggae "de livro": caixa só na batida principal (sem ghost notes, flam nem
                               // assinatura de caixa do baterista); usado pelo MRM-0420
     uint32_t seed = 1;
+    // DANCEHALL 2K: 0 = o padrão do estilo (Diwali / Bounce / Digital Pontuado / Dembow 2K);
+    // 1..5 = riddim dos anos 2000 com o padrão próprio (dancehallVariantName)
+    int      dhVariant = 0;
 };
+
+constexpr int numDancehallVariants = 6;   // inclui o 0 (padrão do estilo)
+const char* dancehallVariantName (int v);
 
 struct NoteEvent
 {

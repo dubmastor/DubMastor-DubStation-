@@ -30,7 +30,8 @@ window.MDDM_GROOVES = [
 "note": "ARO NO CONTRATEMPO, BUMBO 1 E 3",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -61,7 +62,8 @@ window.MDDM_GROOVES = [
 "note": "RUB A DUB: CAIXA SECA, HI-HAT 1/16",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -92,7 +94,8 @@ window.MDDM_GROOVES = [
 "note": "CAIXA E ARO JUNTOS NO 2 E NO 4",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -123,7 +126,8 @@ window.MDDM_GROOVES = [
 "note": "HI-HAT NO CONTRATEMPO, ARO",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -154,7 +158,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO 1 E 3, CAIXA 2 E 4 (DUB)",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -185,7 +190,8 @@ window.MDDM_GROOVES = [
 "note": "PRIMEIRO HIT DOS RADICS",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -216,7 +222,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -247,7 +254,8 @@ window.MDDM_GROOVES = [
 "note": "RADICS COM VIRADAS DE TOM",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -278,7 +286,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -309,7 +318,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH CONTRATEMPO",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -340,7 +350,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -371,7 +382,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -402,7 +414,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -433,7 +446,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -464,7 +478,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -495,7 +510,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -526,7 +542,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -557,7 +574,8 @@ window.MDDM_GROOVES = [
 "note": "RELAXADO, ATRAS DO TEMPO",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -588,7 +606,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -619,7 +638,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -650,7 +670,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "OUTROS PRODUTORES E DUB 1979-84",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 0,
@@ -681,7 +702,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "ROOTS RADICS COM JUNJO LAWES 1979-83",
 "phaseOrder": 0,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -712,7 +734,8 @@ window.MDDM_GROOVES = [
 "note": "FLYING CYMBAL: ABRE NO CONTRA",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -743,7 +766,8 @@ window.MDDM_GROOVES = [
 "note": "FLYING CYMBAL, BUMBO CORRIDO",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -774,7 +798,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO FUNDE NYABINGHI, SOA FUNK",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -805,7 +830,8 @@ window.MDDM_GROOVES = [
 "note": "ARO NA BATIDA, VIRADAS DE FUSA",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -836,7 +862,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - FLYING CYMBAL",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -867,7 +894,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - FLYING CYMBAL",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -898,7 +926,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - FLYING CYMBAL",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -929,7 +958,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - FLYING CYMBAL",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -960,7 +990,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - FLYING CYMBAL",
 "phase": "FLYING CYMBAL - BUNNY LEE 1974-76",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -991,7 +1022,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1022,7 +1054,8 @@ window.MDDM_GROOVES = [
 "note": "VIRADA DE TERCINA CAIXA-TOM",
 "phase": "BOB MARLEY 1979-83",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1053,7 +1086,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "BOB MARLEY 1979-83",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1084,7 +1118,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "BOB MARLEY 1979-83",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1115,7 +1150,8 @@ window.MDDM_GROOVES = [
 "note": "ACENTO NO 1, O 4 NO TEMPO",
 "phase": "PETER TOSH 1983-87",
 "phaseOrder": 3,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1146,7 +1182,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "PETER TOSH 1983-87",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1177,7 +1214,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "PETER TOSH 1983-87",
 "phaseOrder": 3,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1208,7 +1246,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "PETER TOSH 1983-87",
 "phaseOrder": 3,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1239,7 +1278,8 @@ window.MDDM_GROOVES = [
 "note": "NYABINGHI: BUMBO FUNDE",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1270,7 +1310,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1301,7 +1342,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 1,
@@ -1332,7 +1374,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "SOUL SYNDICATE E ROOTS 1972-78",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1363,7 +1406,8 @@ window.MDDM_GROOVES = [
 "note": "O 1 VAZIO, ARO NA BATIDA",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1394,7 +1438,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO NOS QUATRO TEMPOS",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1425,7 +1470,8 @@ window.MDDM_GROOVES = [
 "note": "TERCINA NO HI-HAT, ARO",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1456,7 +1502,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP LEVE, CAIXA NA BATIDA",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1487,7 +1534,8 @@ window.MDDM_GROOVES = [
 "note": "HI-HAT NO CONTRATEMPO, ARO",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1518,7 +1566,8 @@ window.MDDM_GROOVES = [
 "note": "HH NO 2 E NO 4 COM SWING",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1549,7 +1598,8 @@ window.MDDM_GROOVES = [
 "note": "HI-HAT DE RIDE, ABRE NO 1",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1580,7 +1630,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO SAI DO 3, HH SOLTO",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1611,7 +1662,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO PULSANDO, ARO VARIANDO",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1642,7 +1694,8 @@ window.MDDM_GROOVES = [
 "note": "LEVADA SOUL RETA, CAIXA GRAVE",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1673,7 +1726,8 @@ window.MDDM_GROOVES = [
 "note": "ACENTOS NO 1 E NO 3",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1704,7 +1758,8 @@ window.MDDM_GROOVES = [
 "note": "HH SUTIL, BUMBO ENXUTO",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1735,7 +1790,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1766,7 +1822,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1797,7 +1854,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH TERCINA",
 "phase": "WAILERS NA ISLAND 1973-74",
 "phaseOrder": 1,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1828,7 +1886,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "UPSETTERS - LEE PERRY 1970-71",
 "phaseOrder": 0,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1859,7 +1918,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "UPSETTERS - LEE PERRY 1970-71",
 "phaseOrder": 0,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1890,7 +1950,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "UPSETTERS - LEE PERRY 1970-71",
 "phaseOrder": 0,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1921,7 +1982,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "UPSETTERS - LEE PERRY 1970-71",
 "phaseOrder": 0,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1952,7 +2014,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -1983,7 +2046,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -2014,7 +2078,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH TERCINA",
 "phase": "TUFF GONG 1976-80",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -2045,7 +2110,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "FORA DOS WAILERS 1976",
 "phaseOrder": 3,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -2076,7 +2142,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "FORA DOS WAILERS 1976",
 "phaseOrder": 3,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -2107,7 +2174,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "FORA DOS WAILERS 1976",
 "phaseOrder": 3,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 2,
@@ -2138,7 +2206,8 @@ window.MDDM_GROOVES = [
 "note": "TERCINAS, FANTASMAS E ACENTOS",
 "phase": "FORA DOS WAILERS 1976",
 "phaseOrder": 3,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2169,7 +2238,8 @@ window.MDDM_GROOVES = [
 "note": "TOQUE DUPLO NO ARO",
 "phase": "CHANNEL ONE - REVOLUTIONARIES 1976",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2200,7 +2270,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO DOBRADO PUXANDO O 3",
 "phase": "CHANNEL ONE - REVOLUTIONARIES 1976",
 "phaseOrder": 1,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2231,7 +2302,8 @@ window.MDDM_GROOVES = [
 "note": "STEPPERS COM CAIXA E ARO",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2262,7 +2334,8 @@ window.MDDM_GROOVES = [
 "note": "STEPPERS PESADO, SYNDRUM",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2293,7 +2366,8 @@ window.MDDM_GROOVES = [
 "note": "RUB A DUB COM SWISH NO HI-HAT",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2324,7 +2398,8 @@ window.MDDM_GROOVES = [
 "note": "STEPPERS MILITANTE",
 "phase": "CHANNEL ONE - REVOLUTIONARIES 1976",
 "phaseOrder": 1,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2355,7 +2430,8 @@ window.MDDM_GROOVES = [
 "note": "ONE DROP - ARO - HH 1/8",
 "phase": "SESSOES 1976-78",
 "phaseOrder": 2,
-"family": 0
+"family": 0,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2386,7 +2462,8 @@ window.MDDM_GROOVES = [
 "note": "QUATRO RETO, UM TAKE SO",
 "phase": "SESSOES 1976-78",
 "phaseOrder": 2,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2417,7 +2494,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/16",
 "phase": "SESSOES 1976-78",
 "phaseOrder": 2,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2448,7 +2526,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "SESSOES 1976-78",
 "phaseOrder": 2,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2479,7 +2558,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "SESSOES 1976-78",
 "phaseOrder": 2,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2510,7 +2590,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "SESSOES 1976-78",
 "phaseOrder": 2,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2541,7 +2622,8 @@ window.MDDM_GROOVES = [
 "note": "MARCHA, BATERIA NA FRENTE",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2572,7 +2654,8 @@ window.MDDM_GROOVES = [
 "note": "STEPPERS PESADO, CAIXA + ARO",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2603,7 +2686,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2634,7 +2718,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/8",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2665,7 +2750,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "BLACK UHURU 1979-81",
 "phaseOrder": 3,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2696,7 +2782,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "TAXI ANOS 80",
 "phaseOrder": 4,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2727,7 +2814,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "TAXI ANOS 80",
 "phaseOrder": 4,
-"family": 2
+"family": 2,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2758,7 +2846,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "TAXI ANOS 80",
 "phaseOrder": 4,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2789,7 +2878,8 @@ window.MDDM_GROOVES = [
 "note": "BATERIA ELETRONICA DO SLY",
 "phase": "TAXI ANOS 80",
 "phaseOrder": 4,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2820,7 +2910,8 @@ window.MDDM_GROOVES = [
 "note": "MPC-60, DANCA AFRICANA",
 "phase": "CHAKA DEMUS & PLIERS 1992-93",
 "phaseOrder": 5,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2851,7 +2942,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "CHAKA DEMUS & PLIERS 1992-93",
 "phaseOrder": 5,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2882,7 +2974,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "CHAKA DEMUS & PLIERS 1992-93",
 "phaseOrder": 5,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2913,7 +3006,8 @@ window.MDDM_GROOVES = [
 "note": "FLY CYMBAL ANTES DO FLYING",
 "phase": "ANTES DO ROCKERS 1971-73",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2944,7 +3038,8 @@ window.MDDM_GROOVES = [
 "note": "FLY CYMBAL DE 1971",
 "phase": "ANTES DO ROCKERS 1971-73",
 "phaseOrder": 0,
-"family": 3
+"family": 3,
+"variant": 0
 },
 {
 "drummer": 3,
@@ -2975,7 +3070,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/8",
 "phase": "TAXI ANOS 80",
 "phaseOrder": 4,
-"family": 1
+"family": 1,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3006,7 +3102,8 @@ window.MDDM_GROOVES = [
 "note": "CASIO MT-40: PRESET ROCK",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3037,7 +3134,8 @@ window.MDDM_GROOVES = [
 "note": "OBERHEIM DX: CAIXA COM ARO",
 "phase": "KING TUBBY - FIREHOUSE 1985",
 "phaseOrder": 1,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3068,7 +3166,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3099,7 +3198,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3130,7 +3230,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3161,7 +3262,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3192,7 +3294,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3223,7 +3326,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3254,7 +3358,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3285,7 +3390,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "SLENG TENG E JAMMY'S 1985-87",
 "phaseOrder": 0,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3316,7 +3422,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "OUTROS PRODUTORES 1985-89",
 "phaseOrder": 2,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3347,7 +3454,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "OUTROS PRODUTORES 1985-89",
 "phaseOrder": 2,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3378,7 +3486,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "OUTROS PRODUTORES 1985-89",
 "phaseOrder": 2,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3409,7 +3518,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "OUTROS PRODUTORES 1985-89",
 "phaseOrder": 2,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3440,7 +3550,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - ARO - HH 1/16",
 "phase": "OUTROS PRODUTORES 1985-89",
 "phaseOrder": 2,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3471,7 +3582,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "KING TUBBY - FIREHOUSE 1985",
 "phaseOrder": 1,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3502,7 +3614,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "OUTROS PRODUTORES 1985-89",
 "phaseOrder": 2,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3533,7 +3646,8 @@ window.MDDM_GROOVES = [
 "note": "POCOMANIA: A BASE DO DEMBOW",
 "phase": "DEMBOW 1989-90",
 "phaseOrder": 3,
-"family": 5
+"family": 5,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3564,7 +3678,8 @@ window.MDDM_GROOVES = [
 "note": "DEMBOW: BOOM-CH-BOOM-CHICK",
 "phase": "DEMBOW 1989-90",
 "phaseOrder": 3,
-"family": 5
+"family": 5,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3595,7 +3710,8 @@ window.MDDM_GROOVES = [
 "note": "DEMBOW DE BOBBY DIGITAL",
 "phase": "DEMBOW 1989-90",
 "phaseOrder": 3,
-"family": 5
+"family": 5,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3626,7 +3742,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "RAGGA E RELICKS",
 "phaseOrder": 4,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 4,
@@ -3657,7 +3774,8 @@ window.MDDM_GROOVES = [
 "note": "ROCKERS - CAIXA - HH 1/16",
 "phase": "RAGGA E RELICKS",
 "phaseOrder": 4,
-"family": 4
+"family": 4,
+"variant": 0
 },
 {
 "drummer": 5,
@@ -3688,7 +3806,8 @@ window.MDDM_GROOVES = [
 "note": "PALMA 3-3-2, BUMBO 4 NO CHAO",
 "phase": "DANCEHALL ANOS 2000",
 "phaseOrder": 0,
-"family": 6
+"family": 6,
+"variant": 0
 },
 {
 "drummer": 5,
@@ -3719,7 +3838,8 @@ window.MDDM_GROOVES = [
 "note": "BUMBO NO A DO 2, ARO NO & DO 1",
 "phase": "DANCEHALL ANOS 2000",
 "phaseOrder": 0,
-"family": 6
+"family": 6,
+"variant": 0
 },
 {
 "drummer": 5,
@@ -3750,7 +3870,200 @@ window.MDDM_GROOVES = [
 "note": "BUMBO INTEIRO NO 3-3-2",
 "phase": "DANCEHALL ANOS 2000",
 "phaseOrder": 0,
-"family": 6
+"family": 6,
+"variant": 0
+},
+{
+"drummer": 5,
+"song": "Dembow 2K (padrão Dancehall 2K)",
+"artist": "Dancehall anos 2000",
+"year": 2008,
+"bpm": 100,
+"approx": true,
+"style": 3,
+"kick": 85,
+"snare": 68,
+"backbeat": 0,
+"hat": 1,
+"swing": 0,
+"swingAll": true,
+"dyn": 1,
+"rnd": [
+0,
+0,
+0,
+0
+],
+"fill": false,
+"intro": false,
+"kit": 0,
+"bars": 4,
+"seed": 2008,
+"note": "DEMBOW + PALMA NO 2 E NO 4",
+"phase": "DANCEHALL ANOS 2000",
+"phaseOrder": 0,
+"family": 6,
+"variant": 0
+},
+{
+"drummer": 5,
+"song": "Applause Riddim",
+"artist": "Jah Snowcone",
+"year": 2004,
+"bpm": 100,
+"approx": true,
+"style": 0,
+"kick": 85,
+"snare": 68,
+"backbeat": 0,
+"hat": 1,
+"swing": 0,
+"swingAll": true,
+"dyn": 1,
+"rnd": [
+0,
+0,
+0,
+0
+],
+"fill": false,
+"intro": false,
+"kit": 0,
+"bars": 4,
+"seed": 2004,
+"note": "PALMA INSISTENTE NO 2 E NO 4",
+"phase": "DANCEHALL ANOS 2000",
+"phaseOrder": 0,
+"family": 6,
+"variant": 1
+},
+{
+"drummer": 5,
+"song": "Buzz Riddim",
+"artist": "Black Shadow",
+"year": 2001,
+"bpm": 100,
+"approx": true,
+"style": 1,
+"kick": 68,
+"snare": 68,
+"backbeat": 0,
+"hat": 1,
+"swing": 0,
+"swingAll": true,
+"dyn": 1,
+"rnd": [
+0,
+0,
+0,
+0
+],
+"fill": false,
+"intro": false,
+"kit": 0,
+"bars": 4,
+"seed": 2001,
+"note": "ONE DROP RAPIDO, ARO NO &",
+"phase": "DANCEHALL ANOS 2000",
+"phaseOrder": 0,
+"family": 6,
+"variant": 2
+},
+{
+"drummer": 5,
+"song": "Coolie Dance Riddim",
+"artist": "Scatta Burrell",
+"year": 2003,
+"bpm": 100,
+"approx": true,
+"style": 2,
+"kick": 153,
+"snare": 68,
+"backbeat": 0,
+"hat": 1,
+"swing": 0,
+"swingAll": true,
+"dyn": 1,
+"rnd": [
+0,
+0,
+0,
+0
+],
+"fill": false,
+"intro": false,
+"kit": 0,
+"bars": 4,
+"seed": 2003,
+"note": "BUMBO E PALMA 3-3-2, CONGA",
+"phase": "DANCEHALL ANOS 2000",
+"phaseOrder": 0,
+"family": 6,
+"variant": 3
+},
+{
+"drummer": 5,
+"song": "Mad Antz Riddim",
+"artist": "Don Corleon",
+"year": 2002,
+"bpm": 100,
+"approx": true,
+"style": 2,
+"kick": 153,
+"snare": 68,
+"backbeat": 0,
+"hat": 1,
+"swing": 0,
+"swingAll": true,
+"dyn": 1,
+"rnd": [
+0,
+0,
+0,
+0
+],
+"fill": false,
+"intro": false,
+"kit": 0,
+"bars": 4,
+"seed": 2002,
+"note": "HI-HAT ABERTO NO &",
+"phase": "DANCEHALL ANOS 2000",
+"phaseOrder": 0,
+"family": 6,
+"variant": 4
+},
+{
+"drummer": 5,
+"song": "Fiesta Riddim",
+"artist": "Dave Kelly",
+"year": 2003,
+"bpm": 94,
+"approx": false,
+"style": 0,
+"kick": 49,
+"snare": 68,
+"backbeat": 0,
+"hat": 1,
+"swing": 0,
+"swingAll": true,
+"dyn": 1,
+"rnd": [
+0,
+0,
+0,
+0
+],
+"fill": false,
+"intro": false,
+"kit": 0,
+"bars": 4,
+"seed": 2003,
+"note": "BUMBO 1, 3 E & DO 3, ARO",
+"phase": "DANCEHALL ANOS 2000",
+"phaseOrder": 0,
+"family": 6,
+"variant": 5
 }
 ];
 window.MDDM_GROOVE_FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW", "DANCEHALL 2K"];

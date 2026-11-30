@@ -10,7 +10,7 @@ namespace
 
     // parâmetros que mudam o padrão (os outros só mudam o som ou a saída)
     const char* const kParamIds[] = { "style", "bars", "hatPattern", "swing", "swingAll", "dynamics", "drummer", "backbeat", "kit", "kickBeats", "snareBeats",
-                                      "rndKick", "rndSnare", "rndHat", "rndPerc", "fill", "intro", "seed" };
+                                      "rndKick", "rndSnare", "rndHat", "rndPerc", "fill", "intro", "seed", "dhVar" };
     constexpr int kTicksPerQuarter = 960;
 }
 
@@ -87,6 +87,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout DubDrumsProcessor::createLay
         layout.add (std::make_unique<AudioParameterInt> (ParameterID { String ("note_") + pc.id, 1 },
                                                          u8s ("Nota ") + u8s (pc.name), 0, 127, pc.gmNote,
                                                          AudioParameterIntAttributes().withStringFromValueFunction (noteName)));
+
+    // 2.2 (MRD-12): riddim do DANCEHALL 2K (0 = padrão do estilo); escolhido pelos grooves do visor azul
+    choice ("dhVar", "Riddim Dancehall 2K", { "Padrão do estilo", "Applause", "Buzz", "Coolie Dance", "Mad Antz", "Fiesta" }, 0);
 
     return layout;
 }
@@ -221,6 +224,7 @@ dubdrums::Settings DubDrumsProcessor::readSettings() const
     s.kickMask   = (uint8_t) juce::jlimit (0, 255, juce::roundToInt (get ("kickBeats")));
     s.snareMask  = (uint8_t) juce::jlimit (0, 255, juce::roundToInt (get ("snareBeats")));
     s.seed       = (uint32_t) juce::roundToInt (get ("seed"));
+    s.dhVariant  = juce::jlimit (0, dubdrums::numDancehallVariants - 1, juce::roundToInt (get ("dhVar")));
     s.strict     = strictReggae.load();
     return s;
 }
@@ -283,6 +287,7 @@ juce::String DubDrumsProcessor::settingsKey() const
       << "/" << juce::roundToInt (s.randSnare * 100.0f) << "/" << juce::roundToInt (s.randHat * 100.0f) << "/" << juce::roundToInt (s.randPerc * 100.0f)
       << "/" << (int) s.drummer << "/" << (int) s.backbeat << "/" << (int) s.machine << "/" << (int) s.fill << "/" << (int) s.intro << "/" << (int) s.seed;
     if (s.strict) k << "/strict";
+    if (s.dhVariant > 0) k << "/dh" << s.dhVariant;   // só aparece no DANCEHALL 2K com riddim: chaves antigas não mudam
     return k;
 }
 
@@ -352,7 +357,8 @@ namespace
                  { "swing", (float) g.swing }, { "swingAll", g.swingAll ? 1.0f : 0.0f }, { "dynamics", (float) g.dyn },
                  { "rndKick", (float) g.rndKick }, { "rndSnare", (float) g.rndSnare }, { "rndHat", (float) g.rndHat },
                  { "rndPerc", (float) g.rndPerc }, { "fill", g.fill ? 1.0f : 0.0f }, { "intro", g.intro ? 1.0f : 0.0f },
-                 { "kit", (float) g.kit }, { "bars", (float) (g.bars - 1) }, { "seed", (float) g.seed }, { "bpm", (float) g.bpm } };
+                 { "kit", (float) g.kit }, { "bars", (float) (g.bars - 1) }, { "seed", (float) g.seed }, { "bpm", (float) g.bpm },
+                 { "dhVar", (float) g.variant } };
     }
 }
 
@@ -516,6 +522,7 @@ void DubDrumsProcessor::applyStyleDefaults (int styleIndex)
     };
     set ("kickBeats",  dubdrums::defaultKickMask (st, dr));
     set ("snareBeats", dubdrums::defaultSnareMask (st));
+    set ("dhVar", 0);   // trocar de estilo volta o DANCEHALL 2K para o padrão do estilo
 }
 
 void DubDrumsProcessor::newVariation()

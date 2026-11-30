@@ -1139,6 +1139,14 @@ void DubDrumsPanel::paint (juce::Graphics& g)
         bands[4] = mt40 ? "MAQUINA: CASIO MT-40  (SEMENTE IMPAR)" : "MAQUINA: OBERHEIM DMX  (SEMENTE PAR)";
         sigs[4]  = mt40 ? "PRESET ROCK DO SLENG TENG 1985" : "DANCEHALL DIGITAL ANOS 80";
         const int d = juce::jlimit (0, dubdrums::numDrummers - 1, choice ("drummer"));
+        // DANCEHALL 2K com riddim: a ficha diz qual (o padrão do estilo fica com a palma 3-3-2)
+        static juce::String dhSig;
+        if (d == 5 && choice ("dhVar") > 0)
+        {
+            dhSig = juce::String ("RIDDIM: ") + dubdrums::dancehallVariantName (choice ("dhVar"));
+            sigs[5] = dhSig.toRawUTF8();
+        }
+        else sigs[5] = "PALMA 3-3-2";
         glowText (g, drummerDisplay.toFloat(), kDrummerNames[d], 17.0f);
         // embaixo do visor GROOVES: como é o groove carregado, ou a banda / assinatura do baterista
         auto info = drumMod.reduced (12, 0).withTop (grooveSelector.getBottom() + 1).withBottom (drumMod.getBottom() - 4).toFloat();
