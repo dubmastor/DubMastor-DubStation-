@@ -1,3 +1,13 @@
+## Mastor Reggae Drums MRD-12 2.3 — Dub Station
+
+- **Estilo novo DANCEHALL 2K** (aba DUB DRUMS, 5º botão do ESTILO), aprovado pelo Mastor: vale para **qualquer baterista**
+  - As setas do letreiro escolhem o **RIDDIM**: Diwali, Bounce, Digital Pontuado, Dembow 2K, Applause, Buzz, Coolie Dance, Mad Antz e Fiesta
+  - O riddim dá o bumbo, a caixa no 2 e no 4, a palma, o aro e a conga; cada baterista toca com o hi-hat e o balanço dele (o DANCEHALL 2K, reto, com o hi-hat do riddim)
+  - Trocar o riddim carrega a BATIDA PRINCIPAL dele (dá para editar)
+- Os 9 grooves do DANCEHALL 2K saíram do visor azul (agora no ESTILO); o visor volta a ter 118 grooves
+- Projetos da 2.2 com um riddim abrem no estilo DANCEHALL 2K com o mesmo riddim
+- Versão para celular 2.3 com o estilo e a linha ◀ RIDDIM ▶
+
 ## Mastor Reggae Drums MRD-12 2.2 — Dub Station
 
 - **DANCEHALL 2K com 9 grooves** (visor azul, família DANCEHALL 2K): 6 novos, aprovados pelo Mastor

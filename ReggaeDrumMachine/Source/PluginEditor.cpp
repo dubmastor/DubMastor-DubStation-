@@ -524,7 +524,7 @@ void DubDrumsPanel::renderBackground()
 }
 
 //==============================================================================
-[[maybe_unused]] static const char* kStyleNames[] = { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW" };
+[[maybe_unused]] static const char* kStyleNames[] = { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DANCEHALL 2K" };
 static const char* kHatNames[]   = { "COLCHEIAS", "SEMICOLCHEIAS", "CONTRATEMPO", "TERCINAS", "FLYING CYMBAL", "ABRE NO 1" };
 static const char* kDynNames[]   = { "SUAVE", "MEDIA", "FORTE", "ACENTUADA", "CRESCENDO", "RESPIRANDO" };
 static const char* kDrummerNames[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL", "DANCEHALL 2K" };
@@ -532,7 +532,8 @@ static const char* kDrummerNames[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BA
 static const char* kStyleMarquee[] = { "ROCKERS   *   BUMBO NO 1 E NO 3   *   CAIXA NO 2 E NO 4   *   CHANNEL ONE 1976   *   ",
                                        "ONE DROP   *   BUMBO E CAIXA JUNTOS NO 2 E NO 4   *   O 1 FICA VAZIO   *   ",
                                        "BOOM BAP   *   HIP-HOP ANOS 90   *   BUMBO NO 1, E DO 2, E DO 3   *   CAIXA NO 2 E NO 4   *   ",
-                                       "DEMBOW   *   STEELY & CLEVIE 1989   *   BUMBO NOS 4 TEMPOS   *   CAIXA BOOM-CH-BOOM-CHICK   *   " };
+                                       "DEMBOW   *   STEELY & CLEVIE 1989   *   BUMBO NOS 4 TEMPOS   *   CAIXA BOOM-CH-BOOM-CHICK   *   ",
+                                       "DANCEHALL 2K   *   ANOS 2000   *   PALMA NO 3-3-2   *   CAIXA NO 2 E NO 4   *   " };
 
 // cor de cada compasso na grade (intro + 4 compassos), nas cores do reggae
 static juce::Colour barColour (int bar)
@@ -597,6 +598,23 @@ void ChoiceButtons::mouseDown (const juce::MouseEvent& e)
 }
 
 //==============================================================================
+void RiddimPicker::paint (juce::Graphics& g)
+{
+    // só as setas: o nome do riddim é desenhado no letreiro pelo painel
+    auto b = getLocalBounds().toFloat();
+    auto arrow = [&] (float cx, int dir)
+    {
+        juce::Path p;
+        const float cy = b.getCentreY(), s = 6.5f;
+        if (dir < 0) p.addTriangle (cx + s * 0.6f, cy - s, cx + s * 0.6f, cy + s, cx - s * 0.8f, cy);
+        else         p.addTriangle (cx - s * 0.6f, cy - s, cx - s * 0.6f, cy + s, cx + s * 0.8f, cy);
+        g.setColour (side == dir ? colours::amber : colours::amber.withAlpha (0.55f));
+        g.fillPath (p);
+    };
+    arrow (b.getX() + 12.0f, -1);
+    arrow (b.getRight() - 12.0f, 1);
+}
+
 void BarsWindow::mouseDown (const juce::MouseEvent& e)
 {
     const int dir = e.position.x < (float) getWidth() * 0.5f ? -1 : 1;
@@ -899,7 +917,7 @@ void MidiDragZone::mouseDrag (const juce::MouseEvent&)
 //==============================================================================
 DubDrumsPanel::DubDrumsPanel (DubDrumsProcessor& p)
     : proc (p),
-      styleButtons (*p.apvts.getParameter ("style"), { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW" }, 1),
+      styleButtons (*p.apvts.getParameter ("style"), { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DANCEHALL 2K" }, 1),
       hatButtons (*p.apvts.getParameter ("hatPattern"), { "1/8", "1/16", "CONTRA", "TERCINA", "FLYING", "ABRE 1" }, 2),
       backbeatButtons (*p.apvts.getParameter ("backbeat"), { "CAIXA", "ARO", "AMBOS" }, 3, true),
       kitButtons (*p.apvts.getParameter ("kit"), { "ANOS 70", "DIGITAL" }, 2, true),
@@ -920,6 +938,12 @@ DubDrumsPanel::DubDrumsPanel (DubDrumsProcessor& p)
         addAndMakeVisible (c);
     variation.onClick = [this] { proc.newVariation(); };
     styleButtons.onSelect = [this] (int st) { proc.applyStyleDefaults (st); };   // estilo carrega bumbo e caixa dele
+    addChildComponent (riddimPicker);   // só aparece no estilo DANCEHALL 2K
+    riddimPicker.onStep = [this] (int dir)
+    {
+        const int n = dubdrums::numDancehallVariants;
+        proc.applyRiddim ((choice ("dhRiddim") + dir + n) % n);
+    };
 
     setupToggle (fill, "fill", "VIRADA NO FIM");
     setupToggle (intro, "intro", "VIRADA DE INTRO");
@@ -1045,6 +1069,7 @@ void DubDrumsPanel::timerCallback()
         variation.sheen = cyc <= 1.0 ? (float) cyc : -1.0f;
         variation.repaint();
         repaint (styleDisplay.expanded (4));       // letreiro do estilo
+        riddimPicker.setVisible (choice ("style") == (int) dubdrums::Style::Dancehall2K);
         if (seed.animating()) seed.repaint();      // jackpot da semente
     }
     previewButton.pulse = playing ? 0.5f + 0.5f * std::sin ((float) juce::Time::getMillisecondCounterHiRes() * 0.0063f) : 0.0f;
@@ -1097,9 +1122,28 @@ void DubDrumsPanel::paint (juce::Graphics& g)
         g.drawImage (background, getLocalBounds().toFloat());
 
     {   // ESTILO: letreiro analógico passando
-        const int st = juce::jlimit (0, 3, choice ("style"));
+        const int st = juce::jlimit (0, dubdrums::numStyles - 1, choice ("style"));
         const auto r = styleDisplay.toFloat();
         glowText (g, r, {}, 19.0f);
+        if (st == (int) dubdrums::Style::Dancehall2K)
+        {
+            // DANCEHALL 2K: o letreiro para e mostra o riddim (as setas do RiddimPicker trocam)
+            const int rd = juce::jlimit (0, dubdrums::numDancehallVariants - 1, choice ("dhRiddim"));
+            const juce::String name (dubdrums::dancehallVariantName (rd));
+            const auto font = stencil (name.length() > 10 ? 15.0f : 18.0f, 0.1f);
+            g.setFont (font);
+            const auto tr = r.reduced (28.0f, 0.0f);
+            g.setColour (colours::amber.withAlpha (0.18f));
+            for (auto o : { juce::Point<float> (-1, 0), { 1, 0 }, { 0, -1 }, { 0, 1 } })
+                g.drawText (name, tr.translated (o.x, o.y), juce::Justification::centred, false);
+            g.setColour (colours::amber);
+            g.drawText (name, tr, juce::Justification::centred, false);
+            g.setColour (juce::Colours::black.withAlpha (0.28f));
+            for (float y = r.getY() + 1.0f; y < r.getBottom(); y += 3.0f) g.fillRect (r.getX(), y, r.getWidth(), 1.0f);
+            for (float x = r.getX() + 1.0f; x < r.getRight(); x += 3.0f)  g.fillRect (x, r.getY(), 1.0f, r.getHeight());
+        }
+        else
+        {
         juce::Graphics::ScopedSaveState ss (g);
         g.reduceClipRegion (r.reduced (5.0f, 2.0f).toNearestInt());
         const juce::String text (kStyleMarquee[st]);
@@ -1123,6 +1167,7 @@ void DubDrumsPanel::paint (juce::Graphics& g)
         for (float x = r.getX() + 1.0f; x < r.getRight(); x += 3.0f)  g.fillRect (x, r.getY(), 1.0f, r.getHeight());
         g.setColour (juce::Colours::white.withAlpha (0.06f));
         g.fillRoundedRectangle (r.withHeight (r.getHeight() * 0.45f), 3.0f);
+        }
     }
     glowText (g, hatDisplay.toFloat(), kHatNames[juce::jlimit (0, 5, choice ("hatPattern"))], 15.0f);
 
@@ -1139,14 +1184,6 @@ void DubDrumsPanel::paint (juce::Graphics& g)
         bands[4] = mt40 ? "MAQUINA: CASIO MT-40  (SEMENTE IMPAR)" : "MAQUINA: OBERHEIM DMX  (SEMENTE PAR)";
         sigs[4]  = mt40 ? "PRESET ROCK DO SLENG TENG 1985" : "DANCEHALL DIGITAL ANOS 80";
         const int d = juce::jlimit (0, dubdrums::numDrummers - 1, choice ("drummer"));
-        // DANCEHALL 2K com riddim: a ficha diz qual (o padrão do estilo fica com a palma 3-3-2)
-        static juce::String dhSig;
-        if (d == 5 && choice ("dhVar") > 0)
-        {
-            dhSig = juce::String ("RIDDIM: ") + dubdrums::dancehallVariantName (choice ("dhVar"));
-            sigs[5] = dhSig.toRawUTF8();
-        }
-        else sigs[5] = "PALMA 3-3-2";
         glowText (g, drummerDisplay.toFloat(), kDrummerNames[d], 17.0f);
         // embaixo do visor GROOVES: como é o groove carregado, ou a banda / assinatura do baterista
         auto info = drumMod.reduced (12, 0).withTop (grooveSelector.getBottom() + 1).withBottom (drumMod.getBottom() - 4).toFloat();
@@ -1431,6 +1468,7 @@ void DubDrumsPanel::resized()
         styleDisplay = a.removeFromTop (34).reduced (2, 0);
         a.removeFromTop (18);
         styleButtons.setBounds (a.removeFromTop (96));
+        riddimPicker.setBounds (styleDisplay);
         a.removeFromTop (18);
         beatGrid.setBounds (a.removeFromTop (62));
         a.removeFromTop (18);

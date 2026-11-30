@@ -331,9 +331,11 @@ int main()
         };
         for (auto& w : riddims)
         {
-            Settings s; s.drummer = Drummer::Dancehall2K; s.dhVariant = w.v; s.kickMask = w.mask; s.bars = 2; s.fill = false;
+            Settings s; s.drummer = Drummer::Dancehall2K; s.style = Style::Dancehall2K; s.dhVariant = w.v + 3;
+            s.kickMask = dancehallKickMask (s.dhVariant); s.snareMask = dancehallSnareMask (s.dhVariant); s.bars = 2; s.fill = false;
+            check (s.kickMask == w.mask, "riddim: bumbo da BATIDA PRINCIPAL");
             const auto p = generate (s);
-            const std::string name = std::string ("Dancehall 2K / ") + dancehallVariantName (w.v);
+            const std::string name = std::string ("Dancehall 2K / ") + dancehallVariantName (w.v + 3);
             check (line (p, gm::Kick, 0) == w.kick, (name + ": bumbo").c_str());
             check (line (p, gm::Snare, 0) == "....x.......x...", (name + ": caixa no 2 e no 4").c_str());
             check (line (p, gm::HandClap, 0) == w.clap, (name + ": palma").c_str());
@@ -348,6 +350,26 @@ int main()
             check (line (p, gm::Snare, 0) == "...xx.x....xx.x.", "Dembow 2K: caixa do dembow + 2 e 4");
             check (line (p, gm::HandClap, 0) == "....x.......x...", "Dembow 2K: palma no 2 e no 4");
             check (line (p, gm::Kick, 0) == "x...x...x...x...", "Dembow 2K: bumbo 4 no chao");
+        }
+        // estilo DANCEHALL 2K: os 4 padrões aprovados no dia 28 (Diwali, Bounce, Pontuado, Dembow 2K) iguais
+        // aos do baterista DANCEHALL 2K nos estilos antigos, e qualquer baterista toca a palma 3-3-2
+        for (int v = 0; v < 4; ++v)
+        {
+            Settings a; a.drummer = Drummer::Dancehall2K; a.style = (Style) v; a.bars = 2; a.fill = false;
+            a.kickMask = defaultKickMask (a.style, a.drummer); a.snareMask = v == 3 ? 0x44 : defaultSnareMask (a.style);
+            Settings b = a; b.style = Style::Dancehall2K; b.dhVariant = v;
+            b.kickMask = dancehallKickMask (v); b.snareMask = dancehallSnareMask (v);
+            const auto pa = generate (a), pb = generate (b);
+            for (int n : { (int) gm::Kick, (int) gm::Snare, (int) gm::HandClap, (int) gm::SideStick, (int) gm::TomHigh, (int) gm::ClosedHat })
+                check (line (pa, n, 0) == line (pb, n, 0), (std::string ("estilo DANCEHALL 2K / ") + dancehallVariantName (v) + ": igual ao do baterista").c_str());
+        }
+        for (int d = 0; d < numDrummers; ++d)
+        {
+            Settings s; s.drummer = (Drummer) d; s.style = Style::Dancehall2K; s.dhVariant = 0; s.bars = 1; s.fill = false;
+            s.kickMask = dancehallKickMask (0); s.snareMask = dancehallSnareMask (0);
+            const auto p = generate (s);
+            check (line (p, gm::HandClap, 0) == "...x..x....x..x.", (std::string ("estilo DANCEHALL 2K com ") + drummerName ((Drummer) d) + ": palma 3-3-2").c_str());
+            check (line (p, gm::Snare, 0) == "....x.......x...", (std::string ("estilo DANCEHALL 2K com ") + drummerName ((Drummer) d) + ": caixa no 2 e no 4").c_str());
         }
     }
 

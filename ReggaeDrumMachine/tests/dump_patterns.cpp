@@ -18,7 +18,7 @@ int main()
 {
     const float rands[] = { 0.0f, 0.15f, 0.35f, 0.6f, 1.0f };
     int n = 0;
-    for (int style = 0; style < 4; ++style)
+    for (int style = 0; style < numStyles; ++style)
     for (int drummer = 0; drummer < numDrummers; ++drummer)
     for (int hat = 0; hat < 6; ++hat)
     for (int k = 0; k < 6; ++k)
@@ -40,7 +40,8 @@ int main()
         s.randKick = rands[k % 5]; s.randSnare = rands[(k + 1) % 5]; s.randHat = rands[(k + 2) % 5]; s.randPerc = rands[(k + 3) % 5];
         s.seed = (uint32_t) (1 + n * 37 % 9999);
         s.strict = (n % 3) == 2;   // modo "de livro" do MRM-0420
-        s.dhVariant = drummer == 5 ? (k + style + hat) % numDancehallVariants : 0;   // riddims do DANCEHALL 2K
+        s.dhVariant = style == (int) Style::Dancehall2K ? (k + hat + drummer) % numDancehallVariants : 0;   // riddims do estilo DANCEHALL 2K
+        if (style == (int) Style::Dancehall2K && k != 5) { s.kickMask = dancehallKickMask (s.dhVariant); s.snareMask = dancehallSnareMask (s.dhVariant); }
         const auto p = generate (s);
         std::printf ("{\"s\":{\"style\":%d,\"kickMask\":%d,\"snareMask\":%d,\"bars\":%d,\"hatPattern\":%d,\"swing\":%d,\"swingAll\":%s,"
                      "\"dynamics\":%d,\"randKick\":%.9g,\"randSnare\":%.9g,\"randHat\":%.9g,\"randPerc\":%.9g,\"drummer\":%d,\"backbeat\":%d,"

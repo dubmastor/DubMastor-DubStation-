@@ -169,6 +169,20 @@ private:
     int side = 0;
 };
 
+// Estilo DANCEHALL 2K: setas por cima do letreiro trocam o riddim (Diwali, Bounce, … Fiesta)
+class RiddimPicker : public juce::Component
+{
+public:
+    std::function<void (int)> onStep;   // -1 ou +1
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent& e) override { if (onStep) onStep (e.position.x < (float) getWidth() * 0.5f ? -1 : 1); }
+    void mouseMove (const juce::MouseEvent& e) override { side = e.position.x < (float) getWidth() * 0.5f ? -1 : 1; repaint(); }
+    void mouseExit (const juce::MouseEvent&) override   { side = 0; repaint(); }
+
+private:
+    int side = 0;
+};
+
 // Semente: display âmbar; arraste para cima/baixo ou use a rodinha
 class SeedWindow : public ParamControl
 {
@@ -328,6 +342,7 @@ private:
     DubLookAndFeel lnf;
 
     ChoiceButtons styleButtons, hatButtons, backbeatButtons, kitButtons;
+    RiddimPicker riddimPicker;
     DrummerSwitch drummerSwitch;
     GrooveSelector grooveSelector;
     BarsWindow bars;

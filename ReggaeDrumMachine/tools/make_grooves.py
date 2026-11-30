@@ -29,7 +29,8 @@ PHASES = [
     ["SLENG TENG E JAMMY'S 1985-87", "KING TUBBY - FIREHOUSE 1985", "OUTROS PRODUTORES 1985-89", "DEMBOW 1989-90", "RAGGA E RELICKS"],
     ["DANCEHALL ANOS 2000"],
 ]
-FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW", "DANCEHALL 2K"]
+FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW"]
+# MRD-12 2.3: o DANCEHALL 2K saiu dos grooves e virou estilo (ESTILO > DANCEHALL 2K, com os riddims)
 
 def phase_of(g):
     d, prod, art, song = g["drummer"], g.get("producer", ""), g["artist"], g["song"]
@@ -60,7 +61,6 @@ def phase_of(g):
     return 2
 
 def family_of(g):
-    if g["drummer"] == 5: return 6
     if g["style"] == 3: return 5
     if g["drummer"] == 4: return 4
     if g["hat"] == 4: return 3
@@ -72,7 +72,6 @@ for g in data:
     g["phaseOrder"] = phase_of(g)
     g["phase"] = PHASES[g["drummer"]][g["phaseOrder"]]
     g["family"] = family_of(g)
-    g["variant"] = g.get("variant", 0)   # riddim do DANCEHALL 2K (0 = padrão do estilo)
 
 def c(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -89,7 +88,6 @@ h = ["// Gerado por tools/make_grooves.py a partir de tools/grooves.json — nã
      "    const char* note;   // como é o groove (aparece gravado embaixo do visor)",
     "    const char* phase; int phaseOrder;   // fase da carreira do baterista (menu POR BATERISTA)",
     "    int family;                          // família de estilo (menu POR ESTILO): ver grooveFamilyNames",
-    "    int variant;                         // riddim do DANCEHALL 2K (parâmetro dhVar; 0 = padrão do estilo)",
      "};", "",
      "inline const char* const grooveFamilyNames[] = { " + ", ".join(c(f) for f in FAMILIES) + " };",
      f"inline constexpr int numGrooveFamilies = {len(FAMILIES)};",
@@ -100,13 +98,13 @@ for g in data:
     h.append(f"    {{ {g['drummer']}, {c(g['song'])}, {c(g['artist'])}, {g['year']}, {g['bpm']}, {b(g['approx'])}, "
              f"{g['style']}, {g['kick']}, {g['snare']}, {g['backbeat']}, {g['hat']}, {g['swing']}, {b(g['swingAll'])}, {g['dyn']}, "
              f"{r[0]}, {r[1]}, {r[2]}, {r[3]}, {b(g['fill'])}, {b(g['intro'])}, {g['kit']}, {g['bars']}, {g['seed']}, {c(g['note'])}, "
-             f"{c(g['phase'])}, {g['phaseOrder']}, {g['family']}, {g['variant']} }},")
+             f"{c(g['phase'])}, {g['phaseOrder']}, {g['family']} }},")
 h += ["};", "} // namespace dubdrums", ""]
 open(os.path.join("Source", "GroovePresets.h"), "w", encoding="utf-8").write("\n".join(h))
 
 js = ["// Gerado por ReggaeDrumMachine/tools/make_grooves.py a partir de tools/grooves.json — não editar à mão.",
       "// Presets de groove do MRDM-12 (os mesmos do plugin): músicas de cada baterista.",
-      "window.MDDM_GROOVES = " + json.dumps([{k: g[k] for k in keys + ["phase", "phaseOrder", "family", "variant"]} for g in data], ensure_ascii=False, indent=0) + ";",
+      "window.MDDM_GROOVES = " + json.dumps([{k: g[k] for k in keys + ["phase", "phaseOrder", "family"]} for g in data], ensure_ascii=False, indent=0) + ";",
       "window.MDDM_GROOVE_FAMILIES = " + json.dumps(FAMILIES, ensure_ascii=False) + ";", ""]
 open(os.path.join("..", "site", "drums", "grooves.js"), "w", encoding="utf-8").write("\n".join(js))
 # lista para ler: docs/GROOVES.md

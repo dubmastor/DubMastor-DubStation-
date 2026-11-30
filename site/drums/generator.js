@@ -6,7 +6,7 @@
 
   const gm = { Kick: 36, SideStick: 37, Snare: 38, HandClap: 39, ClosedHat: 42, PedalHat: 44, OpenHat: 46,
                TomLow: 43, TomMid: 47, TomHigh: 50, Crash: 49 };
-  const Style = { Rockers: 0, OneDrop: 1, BoomBap: 2, Dembow: 3 };
+  const Style = { Rockers: 0, OneDrop: 1, BoomBap: 2, Dembow: 3, Dancehall2K: 4 };
   const Hat = { Eighths: 0, Sixteenths: 1, Offbeat: 2, Triplets: 3, FlyingCymbal: 4, OpenOnOne: 5 };
   const Swing = { Straight: 0, Light: 1, Medium: 2, Heavy: 3, Shuffle: 4 };
   const Dyn = { Soft: 0, Medium: 1, Loud: 2, Accented: 3, Crescendo: 4, Breathing: 5 };
@@ -469,7 +469,7 @@
       for (let bar = 0; bar < s.bars; ++bar)
         if (!(s.fill && bar === s.bars - 1) && rng.chance(0.10 + r * 0.35)) b.add(stepPos(bar, 15), gm.TomHigh, trunc(rng.range(96, 112)));
     // DANCEHALL 2K / DIWALI: a conga do Lenky no tom 1
-    if (s.drummer === Drummer.Dancehall2K && s.dhVariant === 0 && s.style === Style.Rockers)
+    if (s.drummer === Drummer.Dancehall2K && s.style === Style.Rockers)
       for (let bar = 0; bar < s.bars; ++bar)
         for (const st of [2, 7, 10, 15]) b.add(stepPos(bar, st), gm.TomHigh, st === 2 || st === 10 ? 82 : 72, 0.0625);
     if (s.fill) placeFill(b, s.bars - 1, rng, r);
@@ -521,38 +521,58 @@
     out.length = 0; for (const e of kept) out.push(e);
   }
 
-  // DANCEHALL 2K, riddims dos anos 2000 (igual ao C++ kDhVariants): uma linha de 16 passos por peça
+  // estilo DANCEHALL 2K: os riddims dos anos 2000 (igual ao C++ kDhVariants). O hi-hat da tabela só toca com o
+  // baterista DANCEHALL 2K; os outros bateristas usam o hi-hat e o balanço deles.
   const DH_VARIANTS = [
-    { name: 'PADRAO DO ESTILO' },
-    { name: 'APPLAUSE',     kick: 'x...x...x...x...', snare: '....x.......x...', clap: '....x..x....x..x', hat: 'x.x.x.x.x.x.x.x.' },
-    { name: 'BUZZ',         kick: '....x.......x..x', snare: '....x.......x...', rim: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx' },
-    { name: 'COOLIE DANCE', kick: 'x..x..x.x..x..x.', snare: '....x.......x...', clap: '...x..x....x..x.', conga: '..x.x..x..x.x..x', hat: 'x.x.x.x.x.x.x.x.' },
-    { name: 'MAD ANTZ',     kick: 'x.....x.x.....x.', snare: '....x.......x...', hat: 'xx.xxx.xxx.xxx.x', open: '..x...x...x...x.' },
-    { name: 'FIESTA',       kick: 'x.......x.x.....', snare: '....x.......x...', rim: '..x.......x.....', hat: 'x.x.x.x.x.x.x.x.' },
+    { name: 'DIWALI',           kick: 'x...x...x...x...', snare: '....x.......x...', clap: '...x..x....x..x.', conga: '..x....x..x....x', hat: 'xxxxxxxxxxxxxxxx', openLast: true },
+    { name: 'BOUNCE',           kick: '....x..x....x...', snare: '....x.......x...', clap: '...x..x....x..x.', rim: '..x.......x.....', hat: '..x...x...x...x.' },
+    { name: 'DIGITAL PONTUADO', kick: 'x..x..x.x..x..x.', snare: '....x.......x...', clap: '...x..x....x..x.', hat: 'x.xxx.xxx.xxx.xx', openLast: true },
+    { name: 'DEMBOW 2K',        kick: 'x...x...x...x...', snare: '...xx.x....xx.x.', clap: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', openLast: true },
+    { name: 'APPLAUSE',         kick: 'x...x...x...x...', snare: '....x.......x...', clap: '....x..x....x..x', hat: 'x.x.x.x.x.x.x.x.' },
+    { name: 'BUZZ',             kick: '....x.......x..x', snare: '....x.......x...', rim: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx' },
+    { name: 'COOLIE DANCE',     kick: 'x..x..x.x..x..x.', snare: '....x.......x...', clap: '...x..x....x..x.', conga: '..x.x..x..x.x..x', hat: 'x.x.x.x.x.x.x.x.' },
+    { name: 'MAD ANTZ',         kick: 'x.....x.x.....x.', snare: '....x.......x...', hat: 'xx.xxx.xxx.xxx.x', open: '..x...x...x...x.' },
+    { name: 'FIESTA',           kick: 'x.......x.x.....', snare: '....x.......x...', rim: '..x.......x.....', hat: 'x.x.x.x.x.x.x.x.' },
   ];
   const on = (line, st) => !!line && line[st] === 'x';
-  function buildDancehallVariant(b, rng) {
+  const eighthsOf = (line) => { let m = 0; for (let e = 0; e < 8; ++e) if (on(line, e * 2)) m |= 1 << e; return m; };
+  const riddimOf = (s) => DH_VARIANTS[clamp(s.dhVariant, 0, DH_VARIANTS.length - 1)];
+  function buildDancehallStyle(b, rng) {
     const s = b.s;
-    const v = DH_VARIANTS[clamp(s.dhVariant, 1, DH_VARIANTS.length - 1)];
+    const v = riddimOf(s);
     for (let bar = 0; bar < s.bars; ++bar) {
       const lastBar = bar === s.bars - 1;
       for (let st = 0; st < kStepsPerBar; ++st) {
         const t = stepPos(bar, st);
         const kick = (st % 2 === 0) ? maskHas(s.kickMask, st / 2) : on(v.kick, st);
+        const snare = (st % 2 === 0) ? maskHas(s.snareMask, st / 2) : on(v.snare, st);
         if (kick) b.add(t, gm.Kick, st % 4 === 0 ? 108 : 100);
-        if (on(v.snare, st)) addBackbeat(b, t, s.backbeat, 112);
+        if (snare) addBackbeat(b, t, s.backbeat, (st === 4 || st === 12) ? 112 : 100);
         if (on(v.clap, st)) b.add(t, gm.HandClap, (st === 4 || st === 12 || st === 3 || st === 11) ? 106 : 96, 0.0625);
         if (on(v.rim, st)) b.add(t, gm.SideStick, 84, 0.0625);
         if (on(v.conga, st)) b.add(t, gm.TomHigh, st % 4 === 2 ? 82 : 72, 0.0625);
-        if (on(v.open, st)) b.add(t, gm.OpenHat, 92, 0.2);
-        else if (on(v.hat, st)) b.add(t, gm.ClosedHat, st % 4 === 2 ? 100 : (st % 4 === 0 ? 72 : 52), 0.0625);
       }
       if (s.strict) continue;
       if (v.clap && !lastBar && rng.chance(s.randSnare * 0.35))
         b.add(stepPos(bar, 15), gm.HandClap, trunc(rng.range(52, 70)), 0.0625);
     }
   }
+  function buildDancehallHats(b) {
+    const s = b.s;
+    const v = riddimOf(s);
+    for (let bar = 0; bar < s.bars; ++bar) {
+      const lastBar = bar === s.bars - 1;
+      for (let st = 0; st < kStepsPerBar; ++st) {
+        const t = stepPos(bar, st);
+        if (on(v.open, st) || (v.openLast && lastBar && st === 14)) { b.add(t, gm.OpenHat, v.openLast ? 98 : 92, 0.2); continue; }
+        if (v.openLast && lastBar && st === 15) continue;
+        if (on(v.hat, st)) b.add(t, gm.ClosedHat, st % 4 === 2 ? 100 : (st % 4 === 0 ? 72 : 52), 0.0625);
+      }
+    }
+  }
   const dancehallVariantName = (v) => DH_VARIANTS[clamp(v, 0, DH_VARIANTS.length - 1)].name;
+  const dancehallKickMask = (v) => eighthsOf(DH_VARIANTS[clamp(v, 0, DH_VARIANTS.length - 1)].kick);
+  const dancehallSnareMask = (v) => eighthsOf(DH_VARIANTS[clamp(v, 0, DH_VARIANTS.length - 1)].snare);
 
   function generate(input) {
     const s = Object.assign({}, defaults(), input);
@@ -564,8 +584,10 @@
     const seed = s.seed >>> 0;
     const mk = (k) => new Rng((Math.imul(seed, 7919) + k) >>> 0);
     const kickRng = mk(1), snareRng = mk(2), hatRng = mk(3), percRng = mk(4), humanRng = mk(5), introRng = mk(6);
-    if (s.drummer === Drummer.Dancehall2K && s.dhVariant > 0) buildDancehallVariant(b, snareRng);
-    else { buildKick(b, kickRng); buildSnare(b, snareRng); buildHats(b, hatRng); }
+    if (s.style === Style.Dancehall2K) {
+      buildDancehallStyle(b, snareRng);
+      if (s.drummer === Drummer.Dancehall2K) buildDancehallHats(b); else buildHats(b, hatRng);
+    } else { buildKick(b, kickRng); buildSnare(b, snareRng); buildHats(b, hatRng); }
     buildPerc(b, percRng);
 
     const p = { events: [], lengthInBeats: s.bars * 4.0, intro: [], introLengthInBeats: 0.0 };
@@ -611,7 +633,7 @@
     return p;
   }
 
-  function defaultKickMask(st) { return st === Style.OneDrop ? 0x44 : st === Style.BoomBap ? 0x29 : st === Style.Dembow ? 0x55 : 0x11; }
+  function defaultKickMask(st) { return st === Style.OneDrop ? 0x44 : st === Style.BoomBap ? 0x29 : (st === Style.Dembow || st === Style.Dancehall2K) ? 0x55 : 0x11; }
   // DANCEHALL 2K tem o bumbo dele em cada estilo (igual ao C++ defaultKickMask (Style, Drummer))
   function defaultKickMaskFor(st, d) {
     if (d !== Drummer.Dancehall2K) return defaultKickMask(st);
@@ -625,6 +647,7 @@
   }
 
   const api = { gm, Style, Hat, Swing, Dyn, Drummer, Backbeat, generate, defaults, defaultKickMask, defaultKickMaskFor, defaultSnareMask, isMT40, Rng,
-                dancehallVariantName, numDancehallVariants: DH_VARIANTS.length };
+                dancehallVariantName, dancehallKickMask, dancehallSnareMask, numDancehallVariants: DH_VARIANTS.length,
+                numStyles: 5 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MDDM = api;
 })(typeof window !== 'undefined' ? window : globalThis);

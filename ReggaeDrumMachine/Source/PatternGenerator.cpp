@@ -167,7 +167,8 @@ namespace
                     for (int st : { 7, 10, 15 }) pickup (st, r * 0.30, 88);
                     break;
                 case Style::Dembow:
-                    break;   // dembow: o bumbo é só o quatro no chão
+                case Style::Dancehall2K:
+                    break;   // dembow: o bumbo é só o quatro no chão (o DANCEHALL 2K nem passa por aqui)
             }
 
             // DANCEHALL 2K: as semicolcheias do padrão de cada estilo (o resto vem da BATIDA PRINCIPAL)
@@ -182,7 +183,8 @@ namespace
                     case Style::Rockers: dh (15, r * 0.30, 92); break;                 // DIWALI: às vezes um bumbo no "a" do 4
                     case Style::OneDrop: dh (7, 1.0, 100); dh (15, r * 0.25, 88); break; // BOUNCE: empurrão no "a" do 2
                     case Style::BoomBap: dh (3, 1.0, 104); dh (11, 1.0, 104); break;    // DIGITAL PONTUADO: 3-3-2 nos dois meios
-                    case Style::Dembow:  break;
+                    case Style::Dembow:
+                    case Style::Dancehall2K: break;
                 }
                 continue;
             }
@@ -771,7 +773,7 @@ namespace
                     b.add (stepPos (bar, 15), gm::TomHigh, (int) rng.range (96, 112));
 
         // DANCEHALL 2K / DIWALI: a conga do take original do Lenky, no tom 1
-        if (s.drummer == Drummer::Dancehall2K && s.dhVariant == 0 && s.style == Style::Rockers)
+        if (s.drummer == Drummer::Dancehall2K && s.style == Style::Rockers)
             for (int bar = 0; bar < s.bars; ++bar)
                 for (int st : { 2, 7, 10, 15 })
                     b.add (stepPos (bar, st), gm::TomHigh, st == 2 || st == 10 ? 82 : 72, 0.0625);
@@ -863,42 +865,54 @@ namespace
 
 namespace
 {
-    // DANCEHALL 2K, riddims dos anos 2000 (aprovados pelo Mastor em 29/11/2026). Uma linha de 16 passos por peça,
-    // na contagem com a caixa no 2 e no 4; é uma interpretação do clima de cada riddim, não transcrição da gravação.
-    struct DhVariant { const char* name; const char *kick, *snare, *clap, *rim, *conga, *hat, *open; };
+    // estilo DANCEHALL 2K: os riddims dos anos 2000 aprovados pelo Mastor (28 e 29/11/2026). Uma linha de 16 passos
+    // por peça, na contagem com a caixa no 2 e no 4; é uma interpretação do clima de cada riddim, não transcrição.
+    // O hi-hat da tabela só toca com o baterista DANCEHALL 2K; os outros bateristas usam o hi-hat e o balanço deles.
+    struct DhVariant { const char* name; const char *kick, *snare, *clap, *rim, *conga, *hat, *open; bool openLast; };
     const DhVariant kDhVariants[numDancehallVariants] =
     {
-        { "PADRAO DO ESTILO", "", "", "", "", "", "", "" },
-        { "APPLAUSE",     "x...x...x...x...", "....x.......x...", "....x..x....x..x", "",                 "",                 "x.x.x.x.x.x.x.x.", "" },
-        { "BUZZ",         "....x.......x..x", "....x.......x...", "",                 "..x...x...x...x.", "",                 "xxxxxxxxxxxxxxxx", "" },
-        { "COOLIE DANCE", "x..x..x.x..x..x.", "....x.......x...", "...x..x....x..x.", "",                 "..x.x..x..x.x..x", "x.x.x.x.x.x.x.x.", "" },
-        { "MAD ANTZ",     "x.....x.x.....x.", "....x.......x...", "",                 "",                 "",                 "xx.xxx.xxx.xxx.x", "..x...x...x...x." },
-        { "FIESTA",       "x.......x.x.....", "....x.......x...", "",                 "..x.......x.....", "",                 "x.x.x.x.x.x.x.x.", "" },
+        { "DIWALI",           "x...x...x...x...", "....x.......x...", "...x..x....x..x.", "",                 "..x....x..x....x", "xxxxxxxxxxxxxxxx", "", true },
+        { "BOUNCE",           "....x..x....x...", "....x.......x...", "...x..x....x..x.", "..x.......x.....", "",                 "..x...x...x...x.", "", false },
+        { "DIGITAL PONTUADO", "x..x..x.x..x..x.", "....x.......x...", "...x..x....x..x.", "",                 "",                 "x.xxx.xxx.xxx.xx", "", true },
+        { "DEMBOW 2K",        "x...x...x...x...", "...xx.x....xx.x.", "....x.......x...", "",                 "",                 "xxxxxxxxxxxxxxxx", "", true },
+        { "APPLAUSE",         "x...x...x...x...", "....x.......x...", "....x..x....x..x", "",                 "",                 "x.x.x.x.x.x.x.x.", "", false },
+        { "BUZZ",             "....x.......x..x", "....x.......x...", "",                 "..x...x...x...x.", "",                 "xxxxxxxxxxxxxxxx", "", false },
+        { "COOLIE DANCE",     "x..x..x.x..x..x.", "....x.......x...", "...x..x....x..x.", "",                 "..x.x..x..x.x..x", "x.x.x.x.x.x.x.x.", "", false },
+        { "MAD ANTZ",         "x.....x.x.....x.", "....x.......x...", "",                 "",                 "",                 "xx.xxx.xxx.xxx.x", "..x...x...x...x.", false },
+        { "FIESTA",           "x.......x.x.....", "....x.......x...", "",                 "..x.......x.....", "",                 "x.x.x.x.x.x.x.x.", "", false },
     };
 
     bool on (const char* line, int st) { return line[0] != 0 && line[st] == 'x'; }
 
-    void buildDancehallVariant (Builder& b, Rng& rng)
+    uint8_t eighthsOf (const char* line)
+    {
+        uint8_t m = 0;
+        for (int e = 0; e < 8; ++e) if (on (line, e * 2)) m = (uint8_t) (m | (1 << e));
+        return m;
+    }
+
+    const DhVariant& riddimOf (const Settings& s) { return kDhVariants[std::clamp (s.dhVariant, 0, numDancehallVariants - 1)]; }
+
+    // bumbo, caixa, palma, aro e conga do riddim (o hi-hat fica em buildDancehallHats)
+    void buildDancehallStyle (Builder& b, Rng& rng)
     {
         const auto& s = b.s;
-        const auto& v = kDhVariants[std::clamp (s.dhVariant, 1, numDancehallVariants - 1)];
+        const auto& v = riddimOf (s);
         for (int bar = 0; bar < s.bars; ++bar)
         {
             const bool lastBar = bar == s.bars - 1;
             for (int st = 0; st < kStepsPerBar; ++st)
             {
                 const double t = stepPos (bar, st);
-                // bumbo: as colcheias vêm da BATIDA PRINCIPAL (o groove já traz a do riddim, e dá para editar);
+                // bumbo e caixa: as colcheias vêm da BATIDA PRINCIPAL (o riddim já traz a dele, e dá para editar);
                 // as semicolcheias, da tabela do riddim
-                const bool kick = (st % 2 == 0) ? maskHas (s.kickMask, st / 2) : on (v.kick, st);
-                if (kick) b.add (t, gm::Kick, st % 4 == 0 ? 108 : 100);
-                if (on (v.snare, st)) addBackbeat (b, t, s.backbeat, 112);
+                const bool kick  = (st % 2 == 0) ? maskHas (s.kickMask, st / 2)  : on (v.kick, st);
+                const bool snare = (st % 2 == 0) ? maskHas (s.snareMask, st / 2) : on (v.snare, st);
+                if (kick)  b.add (t, gm::Kick, st % 4 == 0 ? 108 : 100);
+                if (snare) addBackbeat (b, t, s.backbeat, (st == 4 || st == 12) ? 112 : 100);
                 if (on (v.clap, st))  b.add (t, gm::HandClap, (st == 4 || st == 12 || st == 3 || st == 11) ? 106 : 96, 0.0625);
                 if (on (v.rim, st))   b.add (t, gm::SideStick, 84, 0.0625);
                 if (on (v.conga, st)) b.add (t, gm::TomHigh, st % 4 == 2 ? 82 : 72, 0.0625);
-                if (on (v.open, st))  b.add (t, gm::OpenHat, 92, 0.2);
-                else if (on (v.hat, st))
-                    b.add (t, gm::ClosedHat, st % 4 == 2 ? 100 : (st % 4 == 0 ? 72 : 52), 0.0625);
             }
             if (s.strict) continue;
             // ghost da palma no "a" do 4, chamando o compasso seguinte
@@ -906,9 +920,29 @@ namespace
                 b.add (stepPos (bar, 15), gm::HandClap, (int) rng.range (52, 70), 0.0625);
         }
     }
+
+    // hi-hat da tabela (só o baterista DANCEHALL 2K): acento no "&", aberto no "&" do 4 do último compasso
+    void buildDancehallHats (Builder& b)
+    {
+        const auto& s = b.s;
+        const auto& v = riddimOf (s);
+        for (int bar = 0; bar < s.bars; ++bar)
+        {
+            const bool lastBar = bar == s.bars - 1;
+            for (int st = 0; st < kStepsPerBar; ++st)
+            {
+                const double t = stepPos (bar, st);
+                if (on (v.open, st) || (v.openLast && lastBar && st == 14)) { b.add (t, gm::OpenHat, v.openLast ? 98 : 92, 0.2); continue; }
+                if (v.openLast && lastBar && st == 15) continue;   // deixa o aberto soar
+                if (on (v.hat, st)) b.add (t, gm::ClosedHat, st % 4 == 2 ? 100 : (st % 4 == 0 ? 72 : 52), 0.0625);
+            }
+        }
+    }
 } // namespace
 
 const char* dancehallVariantName (int v) { return kDhVariants[std::clamp (v, 0, numDancehallVariants - 1)].name; }
+uint8_t dancehallKickMask  (int v)       { return eighthsOf (kDhVariants[std::clamp (v, 0, numDancehallVariants - 1)].kick); }
+uint8_t dancehallSnareMask (int v)       { return eighthsOf (kDhVariants[std::clamp (v, 0, numDancehallVariants - 1)].snare); }
 
 Pattern generate (const Settings& in)
 {
@@ -926,8 +960,14 @@ Pattern generate (const Settings& in)
     Rng humanRng (s.seed * 7919u + 5u);
     Rng introRng (s.seed * 7919u + 6u);
 
-    if (s.drummer == Drummer::Dancehall2K && s.dhVariant > 0)
-        buildDancehallVariant (b, snareRng);   // riddim com padrão próprio (bumbo, caixa, palma, aro, conga e hi-hat)
+    if (s.style == Style::Dancehall2K)
+    {
+        // estilo DANCEHALL 2K: o riddim dá bumbo, caixa, palma, aro e conga; o hi-hat é o do baterista
+        // (o DANCEHALL 2K usa o da tabela)
+        buildDancehallStyle (b, snareRng);
+        if (s.drummer == Drummer::Dancehall2K) buildDancehallHats (b);
+        else                                   buildHats (b, hatRng);
+    }
     else
     {
         buildKick  (b, kickRng);
@@ -1016,6 +1056,7 @@ const char* styleName (Style s)
         case Style::OneDrop: return "One Drop";
         case Style::BoomBap: return "Boom Bap";
         case Style::Dembow:  return "Dembow";
+        case Style::Dancehall2K: return "Dancehall 2K";
     }
     return "";
 }
@@ -1028,6 +1069,7 @@ uint8_t defaultKickMask (Style s)
         case Style::OneDrop: return 0x44;   // 2 e 4 (junto com a caixa)
         case Style::BoomBap: return 0x29;   // 1, "e" do 2, "e" do 3
         case Style::Dembow:  return 0x55;   // 1, 2, 3 e 4 (quatro no chão)
+        case Style::Dancehall2K: return 0x55;   // DIWALI (o riddim escolhido troca: dancehallKickMask)
     }
     return 0x11;
 }
@@ -1041,6 +1083,7 @@ uint8_t defaultKickMask (Style s, Drummer d)
         case Style::OneDrop: return 0x44;   // BOUNCE: junto com a caixa no 2 e no 4 (+ o "a" do 2)
         case Style::BoomBap: return 0x99;   // DIGITAL PONTUADO: 1, "&" do 2, 3, "&" do 4 (+ o "a" do 1 e do 3)
         case Style::Dembow:  return 0x55;
+        case Style::Dancehall2K: return 0x55;
     }
     return 0x55;
 }
