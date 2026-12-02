@@ -149,6 +149,8 @@ int main (int argc, char** argv)
             st.randPerc = gp.rndPerc / 100.0f; st.drummer = (dubdrums::Drummer) gp.drummer;
             st.backbeat = (dubdrums::Backbeat) gp.backbeat; st.machine = gp.kit == 1; st.fill = gp.fill; st.intro = gp.intro;
             st.seed = (uint32_t) gp.seed;
+            if (gp.style == (int) dubdrums::Style::Dancehall2K) st.dhVariant = gp.variant;   // 2.4: riddim ou máquina do preset
+            if (gp.style == (int) dubdrums::Style::Digital)     st.digVariant = gp.variant;
             const auto pat = dubdrums::generate (st);
             int kicks = 0, snares = 0;
             for (auto& e : pat.events) { kicks += e.note == dubdrums::gm::Kick; snares += e.note == dubdrums::gm::Snare || e.note == dubdrums::gm::SideStick; }
@@ -163,8 +165,11 @@ int main (int argc, char** argv)
                          gp.song, gp.bpm, kicks, snares, ok ? "ok" : "FALHOU");
             if (! ok) ++falhas;
         }
+        set ("drummer", 4.0f);   // 2.4: trocar o baterista é só o tempero, o preset continua
+        const bool tempero = proc.grooveIntact();
+        std::printf ("trocar o baterista mantem o preset: %s\n", tempero ? "ok" : "FALHOU");
         set ("swing", 2.0f);   // mexer num controle: o groove fica marcado como editado (*)
-        const bool marca = ! proc.grooveIntact();
+        const bool marca = tempero && ! proc.grooveIntact();
         std::printf ("mexer num controle marca o groove como editado: %s\n", marca ? "ok" : "FALHOU");
         if (falhas > 0 || ! marca) return 1;
         proc.loadGroove (argc > 6 ? juce::jlimit (0, dubdrums::numGroovePresets - 1, juce::String (argv[6]).getIntValue()) : 0);

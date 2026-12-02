@@ -1,4 +1,4 @@
-# Mastor Reggae Drums MRD-12 2.3 — Dub Station
+# Mastor Reggae Drums MRD-12 2.4 — Dub Station
 
 *(antigo Mastor Dub Battery Reggae DBR: agora com o Mastor Reggae Drum Machine MRDM-12 inteiro na aba DUB DRUMS)*
 
@@ -8,11 +8,11 @@ Dub Station (painel creme, laterais de madeira, plaquetas pretas). Já vem com o
 
 ![Aba BATTERY](docs/interface.png)
 
-**[⬇️ Windows (instalador .exe)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-Windows-Instalador.exe)** ·
-**[⬇️ macOS (instalador .pkg)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-macOS-Instalador.pkg)** ·
+**[⬇️ Windows (instalador .exe)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.4/MRD-12-Windows-Instalador.exe)** ·
+**[⬇️ macOS (instalador .pkg)](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.4/MRD-12-macOS-Instalador.pkg)** ·
 **[▶ Tocar no navegador](https://dubmastor.github.io/DubMastor-DubStation-/battery/)**
 
-Sem instalador: [zip Windows](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-Windows.zip) · [zip Mac](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.3/MRD-12-macOS.zip)
+Sem instalador: [zip Windows](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.4/MRD-12-Windows.zip) · [zip Mac](https://github.com/dubmastor/DubMastor-DubStation-/releases/download/MRD-12-2.4/MRD-12-macOS.zip)
 
 ## Instalação
 - **Mac:** abra o `.pkg` (se o macOS avisar que é de desenvolvedor não identificado, clique com o botão direito → **Abrir**).
@@ -59,8 +59,10 @@ os 16 dos pads, DM-HATs 1, 4, 5 e 7 a 16, DM-PRATOS 2 a 5 e o prato sintetizado.
 juntando o prato) e DUB PESADO.
 
 ## Aba DUB DRUMS
-O **MRDM-12 inteiro**, com o mesmo código do plugin separado: estilos (Rockers, One Drop, Boom Bap), chave de
-baterista (Style Scott, Santa Davis, Carlton Barrett, Sly Dunbar, DIGIKAL), hi-hat, dinâmica, aleatoriedade,
+O **MRDM-12 inteiro**, com o mesmo código do plugin separado, organizado em **ESTILO › PRESET › BATERISTA** (2.4):
+o estilo (Rockers, One Drop, Boom Bap, Dembow, Dancehall 2K, Digital) e o preset do visor azul são a alma do padrão;
+o preset sugere um baterista e a chave (Style Scott, Santa Davis, Carlton Barrett, Sly Dunbar ou MÁQUINA, sem tempero)
+põe o tempero dele por cima. Também: hi-hat, dinâmica, aleatoriedade,
 viradas, NOVA VARIAÇÃO e grade editável. O groove **toca nos pads do Battery** (o som interno do MRDM-12 fica
 desligado). **PLAY GROOVE** no cabeçalho toca com a DAW parada; com a DAW tocando, o groove segue a timeline.
 - **EXPORTAR** salva o .mid; **ARRASTE O MIDI** leva tudo para a timeline.

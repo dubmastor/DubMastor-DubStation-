@@ -25,7 +25,7 @@ int main()
     {
         Settings s;
         s.style = (Style) style;
-        s.kickMask = defaultKickMask (s.style, (Drummer) drummer); s.snareMask = defaultSnareMask (s.style);
+        s.kickMask = defaultKickMask (s.style); s.snareMask = defaultSnareMask (s.style);
         if (k == 5) { s.kickMask = 0x83; s.snareMask = 0x50; }
         s.drummer = (Drummer) drummer;
         s.hatPattern = (HatPattern) hat;
@@ -41,14 +41,15 @@ int main()
         s.seed = (uint32_t) (1 + n * 37 % 9999);
         s.strict = (n % 3) == 2;   // modo "de livro" do MRM-0420
         s.dhVariant = style == (int) Style::Dancehall2K ? (k + hat + drummer) % numDancehallVariants : 0;   // riddims do estilo DANCEHALL 2K
+        s.digVariant = style == (int) Style::Digital ? (k + hat) % 2 : 0;   // máquina do estilo DIGITAL (2.4)
         if (style == (int) Style::Dancehall2K && k != 5) { s.kickMask = dancehallKickMask (s.dhVariant); s.snareMask = dancehallSnareMask (s.dhVariant); }
         const auto p = generate (s);
         std::printf ("{\"s\":{\"style\":%d,\"kickMask\":%d,\"snareMask\":%d,\"bars\":%d,\"hatPattern\":%d,\"swing\":%d,\"swingAll\":%s,"
                      "\"dynamics\":%d,\"randKick\":%.9g,\"randSnare\":%.9g,\"randHat\":%.9g,\"randPerc\":%.9g,\"drummer\":%d,\"backbeat\":%d,"
-                     "\"machine\":%s,\"fill\":%s,\"intro\":%s,\"strict\":%s,\"seed\":%u,\"dhVariant\":%d},\"len\":%.3f,\"introLen\":%.3f,\"events\":",
+                     "\"machine\":%s,\"fill\":%s,\"intro\":%s,\"strict\":%s,\"seed\":%u,\"dhVariant\":%d,\"digVariant\":%d},\"len\":%.3f,\"introLen\":%.3f,\"events\":",
                      style, s.kickMask, s.snareMask, s.bars, hat, (int) s.swing, s.swingAll ? "true" : "false", (int) s.dynamics,
                      (double) s.randKick, (double) s.randSnare, (double) s.randHat, (double) s.randPerc, drummer, (int) s.backbeat,
-                     s.machine ? "true" : "false", s.fill ? "true" : "false", s.intro ? "true" : "false", s.strict ? "true" : "false", s.seed, s.dhVariant,
+                     s.machine ? "true" : "false", s.fill ? "true" : "false", s.intro ? "true" : "false", s.strict ? "true" : "false", s.seed, s.dhVariant, s.digVariant,
                      p.lengthInBeats, p.introLengthInBeats);
         dumpEvents (p.events);
         std::printf (",\"intro\":");

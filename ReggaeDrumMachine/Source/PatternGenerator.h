@@ -28,8 +28,11 @@ namespace gm
 //  - Rockers : bumbo no 1 e no 3, caixa no 2 e no 4 (o rockers dos Roots Radics / Style Scott)
 //  - One Drop: bumbo e caixa juntos no 2 e no 4 (o 1 e o 3 ficam vazios)
 //  - Boom Bap: hip-hop dos anos 90, bumbo no 1, no "e" do 2 e no "e" do 3, caixa no 2 e no 4
-enum class Style      { Rockers = 0, OneDrop, BoomBap, Dembow, Dancehall2K };   // DANCEHALL 2K entrou na MRD-12 2.3
-constexpr int numStyles = 5;
+//  - Dembow, Dancehall 2K (2.3) e Digital (2.4, o antigo baterista DIGIKAL: Casio MT-40 do Sleng Teng ou Oberheim DMX)
+// Organização (MRD-12 2.4): ESTILO e PRESET são a alma do padrão; o BATERISTA só acrescenta o tempero dele por cima
+// (balanço, enfeites de hi-hat, ghost/flam/drag, bumbo extra ocasional, viradas) e nunca troca o padrão.
+enum class Style      { Rockers = 0, OneDrop, BoomBap, Dembow, Dancehall2K, Digital };
+constexpr int numStyles = 6;
 
 // Bumbo e caixa principais editáveis: 8 posições de colcheia por compasso (bit 0 = "1", bit 1 = "1 e", ...)
 uint8_t defaultKickMask  (Style);
@@ -38,25 +41,17 @@ enum class HatPattern { Eighths = 0, Sixteenths, Offbeat, Triplets, FlyingCymbal
 enum class Swing      { Straight = 0, Light, Medium, Heavy, Shuffle };
 enum class Dynamics   { Soft = 0, Medium, Loud, Accented, Crescendo, Breathing };
 
-// Baterista de referência: muda o balanço (swing e microtempo) e as viradas
+// Baterista de referência (o tempero): balanço, microtempo, enfeites e viradas por cima do padrão
 //  - Style Scott (Roots Radics): reto e em cima do tempo, aro estalado, viradas de semicolcheia
 //  - Santa Davis (Soul Syndicate): cheio de enfeites, rufos de fusa e flams
 //  - Carlton Barrett (Wailers): atrás do tempo, balanço de tercina, rufos em tercina no 4
 //  - Sly Dunbar (Sly & Robbie, Black Uhuru): o rockers de 1976, em cima do tempo, hi-hat de
 //    semicolcheia com "swish" antes da caixa, bumbo dobrado puxando o 3, aro seco e syndrum
-//  - DIGIKAL: o "baterista" máquina do dancehall digital. Semente ímpar: Casio MT-40 (o preset
-//    "Rock" do Under Mi Sleng Teng, com o fill de semicolcheias de caixa); semente par: Oberheim DMX
-//    (hi-hat de semicolcheia, caixa com aro, viradas de tom em semicolcheia). Sempre no tempo de máquina.
-//  - DANCEHALL 2K: o dancehall dos anos 2000 (Diwali, Lenky 2002). Caixa no 2 e no 4 e, por cima, a palma
-//    no 3-3-2 (o "a" do 1, o "&" do 2, o "a" do 3 e o "&" do 4). Cada estilo vira um padrão:
-//    Rockers = DIWALI (bumbo nos 4 tempos, hi-hat 1/16, conga no tom 1), One Drop = BOUNCE (bumbo com a caixa
-//    e no "a" do 2, aro, hi-hat no "&"), Boom Bap = DIGITAL PONTUADO (bumbo inteiro no 3-3-2). Reto, sem swing.
-// (ordem fixa: o índice é salvo nos projetos; Sly entrou na 1.4, o DIGIKAL na 2.0 e o DANCEHALL 2K na 2.4)
-enum class Drummer    { StyleScott = 0, SantaDavis, CarltonBarrett, SlyDunbar, Digikal, Dancehall2K };
-constexpr int numDrummers = 6;
-
-// bumbo principal do estilo para o baterista (o DANCEHALL 2K tem o dele)
-uint8_t defaultKickMask (Style, Drummer);
+//  - MÁQUINA (2.4): sem tempero nenhum: o padrão puro, reto, como foi programado
+// (ordem fixa: o índice é salvo nos projetos. O 4 era o DIGIKAL e o 5 o DANCEHALL 2K, que viraram os estilos
+//  DIGITAL e DANCEHALL 2K; projetos antigos são convertidos pelo plugin)
+enum class Drummer    { StyleScott = 0, SantaDavis, CarltonBarrett, SlyDunbar, Maquina };
+constexpr int numDrummers = 5;
 
 // Batida principal (o "3" do one drop/rockers/steppa): caixa, aro (cross-stick) ou os dois juntos
 enum class Backbeat   { Snare = 0, Rim, Both };
@@ -89,6 +84,8 @@ struct Settings
     uint32_t seed = 1;
     // estilo DANCEHALL 2K: qual riddim (dancehallVariantName); vale para qualquer baterista
     int      dhVariant = 0;
+    // estilo DIGITAL: 0 = Casio MT-40 (preset Rock do Sleng Teng), 1 = Oberheim DMX
+    int      digVariant = 0;
 };
 
 // riddims do estilo DANCEHALL 2K: 0 Diwali, 1 Bounce, 2 Digital Pontuado, 3 Dembow 2K, 4 Applause, 5 Buzz,
@@ -122,7 +119,7 @@ Pattern generate (const Settings& s);
 const char* styleName (Style);
 const char* swingName (Swing);
 const char* drummerName (Drummer);
-bool isMT40 (const Settings&);                   // DIGIKAL: semente ímpar = MT-40, par = DMX
+bool isMT40 (const Settings&);                   // estilo DIGITAL com a Casio MT-40 (senão, Oberheim DMX)
 const char* digikalMachineName (const Settings&);
 
 } // namespace dubdrums

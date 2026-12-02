@@ -3,14 +3,15 @@
   "Presets de groove do MRDM-12: músicas de cada baterista, para o visor azul do módulo BATERISTA.",
   "Fonte única: rode  python3 tools/make_grooves.py  (na pasta ReggaeDrumMachine) para gerar",
   "Source/GroovePresets.h (plugin, Battery e Riddim Machine), ../site/drums/grooves.js (site) e docs/GROOVES.md (lista).",
-  "drummer: 0 Style Scott, 1 Santa Davis, 2 Carlton Barrett, 3 Sly Dunbar, 4 DIGIKAL, 5 DANCEHALL 2K.",
-  "style: 0 Rockers, 1 One Drop, 2 Boom Bap, 3 Dembow.  kick/snare: máscara de colcheias (bit 0 = '1', bit 1 = '1 e', ... bit 7 = '4 e').",
   "backbeat: 0 caixa, 1 aro, 2 caixa + aro.  hat: 0 1/8, 1 1/16, 2 contratempo, 3 tercina, 4 flying cymbal, 5 abre no 1.",
   "swing: 0 reto, 1 leve, 2 médio, 3 pesado, 4 shuffle.  dyn: 0 suave, 1 média, 2 forte, 3 acentuada, 4 crescendo, 5 respirando.",
   "rnd: aleatoriedade bumbo, caixa, hi-hat, tons (%).  kit: 0 anos 70, 1 digital.  approx=true: BPM estimado (não medido na gravação).",
   "BPM na contagem do gerador (caixa no 2 e no 4, nunca acima de 100), igual aos presets do MRCM-1240 e do MRBM-69.",
-  "DIGIKAL: semente ímpar = Casio MT-40, par = Oberheim DMX/DX.",
-  "credito/fonte/producer: de onde veio o groove (pesquisa de 2026-11, banco aprovado pelo Mastor)."
+  "credito/fonte/producer: de onde veio o groove (pesquisa de 2026-11, banco aprovado pelo Mastor).",
+  "drummer: o BATERISTA SUGERIDO (o preset carrega ele): 0 Style Scott, 1 Santa Davis, 2 Carlton Barrett, 3 Sly Dunbar, 4 Máquina (sem tempero).",
+  "style: 0 Rockers, 1 One Drop, 2 Boom Bap, 3 Dembow, 4 Dancehall 2K, 5 Digital.  kick/snare: máscara de colcheias (bit 0 = '1', bit 1 = '1 e', ... bit 7 = '4 e').",
+  "variant: Dancehall 2K = riddim (0 Diwali ... 8 Fiesta); Digital = máquina (0 Casio MT-40, 1 Oberheim DMX).",
+  "MRD-12 2.4: o preset é a alma (estilo + padrão), o baterista é o tempero por cima. DIGIKAL virou o estilo DIGITAL e DANCEHALL 2K virou estilo."
  ],
  "grooves": [
   {
@@ -42,7 +43,8 @@
    "note": "ARO NO CONTRATEMPO, BUMBO 1 E 3",
    "credito": "confirmado",
    "fonte": "RBMA (David Katz) + Discogs Nurse In Dub",
-   "producer": "Gregory Isaacs (African Museum)"
+   "producer": "Gregory Isaacs (African Museum)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -73,7 +75,8 @@
    "note": "RUB A DUB: CAIXA SECA, HI-HAT 1/16",
    "credito": "confirmado",
    "fonte": "RBMA (David Katz)",
-   "producer": "Solomonic"
+   "producer": "Solomonic",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -104,7 +107,8 @@
    "note": "CAIXA E ARO JUNTOS NO 2 E NO 4",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Roots Radics (Levy 1979, Channel One Stars)",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -135,7 +139,8 @@
    "note": "HI-HAT NO CONTRATEMPO, ARO",
    "credito": "confirmado",
    "fonte": "LargeUp (Ten Classics Featuring Style Scott)",
-   "producer": "Linval Thompson"
+   "producer": "Linval Thompson",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -166,7 +171,8 @@
    "note": "BUMBO 1 E 3, CAIXA 2 E 4 (DUB)",
    "credito": "confirmado",
    "fonte": "Wikipedia Style Scott / RBMA (syndrums)",
-   "producer": "Adrian Sherwood (On-U Sound)"
+   "producer": "Adrian Sherwood (On-U Sound)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -197,7 +203,8 @@
    "note": "PRIMEIRO HIT DOS RADICS",
    "credito": "banda confirmada",
    "fonte": "Apple Music (bio Roots Radics) / Wikipedia",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -228,7 +235,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "confirmado",
    "fonte": "LargeUp (Ten Classics Featuring Style Scott)",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -259,7 +267,8 @@
    "note": "RADICS COM VIRADAS DE TOM",
    "credito": "confirmado",
    "fonte": "LargeUp (Ten Classics Featuring Style Scott)",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -290,7 +299,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Roots Radics (Levy com Junjo)",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -321,7 +331,8 @@
    "note": "ROCKERS - ARO - HH CONTRATEMPO",
    "credito": "confirmado",
    "fonte": "LargeUp (Ten Classics Featuring Style Scott)",
-   "producer": "Henry 'Junjo' Lawes (Volcano)"
+   "producer": "Henry 'Junjo' Lawes (Volcano)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -352,7 +363,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Roots Radics (Skidip, 1982)",
-   "producer": "Henry 'Junjo' Lawes (Volcano)"
+   "producer": "Henry 'Junjo' Lawes (Volcano)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -383,7 +395,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Roots Radics",
-   "producer": "Henry 'Junjo' Lawes (Volcano)"
+   "producer": "Henry 'Junjo' Lawes (Volcano)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -414,7 +427,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "LargeUp (cita a faixa, sem nomear o baterista)",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -445,7 +459,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Roots Radics",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -476,7 +491,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "RBMA (hits para Lawes com Michael Prophet)",
-   "producer": "Henry 'Junjo' Lawes (Volcano)"
+   "producer": "Henry 'Junjo' Lawes (Volcano)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -507,7 +523,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "RBMA (hits para Lawes com John Holt) / Proper Music",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -538,7 +555,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "RBMA (Wailing Souls) / Sounds of the Universe",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -569,7 +587,8 @@
    "note": "RELAXADO, ATRAS DO TEMPO",
    "credito": "confirmado",
    "fonte": "LargeUp (Ten Classics Featuring Style Scott)",
-   "producer": "Solomonic"
+   "producer": "Solomonic",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -600,7 +619,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "LargeUp (Ten Classics Featuring Style Scott)",
-   "producer": "Sugar Minott"
+   "producer": "Sugar Minott",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -631,7 +651,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "drummerszone (Style Scott)",
-   "producer": "não confirmado"
+   "producer": "não confirmado",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -662,7 +683,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia Night Nurse (album) / Discogs",
-   "producer": "Gregory Isaacs (African Museum)"
+   "producer": "Gregory Isaacs (African Museum)",
+   "variant": 0
   },
   {
    "drummer": 0,
@@ -693,7 +715,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "LargeUp / Sounds of the Universe",
-   "producer": "Henry 'Junjo' Lawes"
+   "producer": "Henry 'Junjo' Lawes",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -724,7 +747,8 @@
    "note": "FLYING CYMBAL: ABRE NO CONTRA",
    "credito": "confirmado",
    "fonte": "Wikipedia Santa Davis / RBMA (Flying Cymbal) / roots-archives",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -755,7 +779,8 @@
    "note": "FLYING CYMBAL, BUMBO CORRIDO",
    "credito": "confirmado",
    "fonte": "santadavis.com (discos de Johnny Clarke 1975)",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -786,7 +811,8 @@
    "note": "BUMBO FUNDE NYABINGHI, SOA FUNK",
    "credito": "confirmado",
    "fonte": "CounterPunch (entrevista com Santa Davis sobre o Stalag)",
-   "producer": "Winston Riley (Techniques)"
+   "producer": "Winston Riley (Techniques)",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -817,7 +843,8 @@
    "note": "ARO NA BATIDA, VIRADAS DE FUSA",
    "credito": "confirmado",
    "fonte": "santadavis.com / Playing For Change",
-   "producer": "Joe Gibbs"
+   "producer": "Joe Gibbs",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -848,7 +875,8 @@
    "note": "ROCKERS - CAIXA - FLYING CYMBAL",
    "credito": "banda confirmada",
    "fonte": "RBMA (Flying Cymbal) / roots-archives",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -879,7 +907,8 @@
    "note": "ROCKERS - CAIXA - FLYING CYMBAL",
    "credito": "banda confirmada",
    "fonte": "RBMA (Flying Cymbal)",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -910,7 +939,8 @@
    "note": "ROCKERS - CAIXA - FLYING CYMBAL",
    "credito": "confirmado",
    "fonte": "santadavis.com (Rock With Me Baby, 1975) / RBMA",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -941,7 +971,8 @@
    "note": "ROCKERS - CAIXA - FLYING CYMBAL",
    "credito": "confirmado",
    "fonte": "santadavis.com (Dance In A Greenwich Farm, 1975) / RBMA",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -972,7 +1003,8 @@
    "note": "ROCKERS - CAIXA - FLYING CYMBAL",
    "credito": "banda confirmada",
    "fonte": "RBMA (Flying Cymbal)",
-   "producer": "Bunny Lee"
+   "producer": "Bunny Lee",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1003,7 +1035,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "santadavis.com / Playing For Change",
-   "producer": "Niney The Observer"
+   "producer": "Niney The Observer",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1034,7 +1067,8 @@
    "note": "VIRADA DE TERCINA CAIXA-TOM",
    "credito": "conflito entre fontes",
    "fonte": "Santa Davis (reggae.be, santadavis.com) cita a faixa; Bonedo atribui a virada a Carlton Barrett",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1065,7 +1099,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "reggae.be (entrevista) / santadavis.com",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1096,7 +1131,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "reggae.be (entrevista) / santadavis.com",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1127,7 +1163,8 @@
    "note": "ACENTO NO 1, O 4 NO TEMPO",
    "credito": "confirmado",
    "fonte": "CounterPunch (entrevista com Santa Davis)",
-   "producer": "Peter Tosh (Mama Africa)"
+   "producer": "Peter Tosh (Mama Africa)",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1158,7 +1195,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia / santadavis.com (Mama Africa)",
-   "producer": "Peter Tosh (Mama Africa)"
+   "producer": "Peter Tosh (Mama Africa)",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1189,7 +1227,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Sabian (perfil) / santadavis.com",
-   "producer": "Peter Tosh"
+   "producer": "Peter Tosh",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1220,7 +1259,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Santa Davis / santadavis.com",
-   "producer": "Peter Tosh"
+   "producer": "Peter Tosh",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1251,7 +1291,8 @@
    "note": "NYABINGHI: BUMBO FUNDE",
    "credito": "confirmado",
    "fonte": "CounterPunch (entrevista com Santa Davis)",
-   "producer": "Ras Michael"
+   "producer": "Ras Michael",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1282,7 +1323,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "santadavis.com (disco de 1978)",
-   "producer": "Augustus Pablo"
+   "producer": "Augustus Pablo",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1313,7 +1355,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "santadavis.com (disco de 1975)",
-   "producer": "não confirmado"
+   "producer": "não confirmado",
+   "variant": 0
   },
   {
    "drummer": 1,
@@ -1344,7 +1387,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "conflito entre fontes",
    "fonte": "só a bio do santadavis.com cita; não confirmado em outra fonte",
-   "producer": "Jack Ruby"
+   "producer": "Jack Ruby",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1375,7 +1419,8 @@
    "note": "O 1 VAZIO, ARO NA BATIDA",
    "credito": "confirmado",
    "fonte": "Wikipedia One drop rhythm",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1406,7 +1451,8 @@
    "note": "BUMBO NOS QUATRO TEMPOS",
    "credito": "confirmado",
    "fonte": "Wikipedia Carlton Barrett",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1437,7 +1483,8 @@
    "note": "TERCINA NO HI-HAT, ARO",
    "credito": "confirmado",
    "fonte": "Wikipedia One drop rhythm (Legend)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1468,7 +1515,8 @@
    "note": "ONE DROP LEVE, CAIXA NA BATIDA",
    "credito": "confirmado",
    "fonte": "That Drum Blog (transcrição)",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1499,7 +1547,8 @@
    "note": "HI-HAT NO CONTRATEMPO, ARO",
    "credito": "confirmado",
    "fonte": "Wikipedia Carlton Barrett",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1530,7 +1579,8 @@
    "note": "HH NO 2 E NO 4 COM SWING",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1561,7 +1611,8 @@
    "note": "HI-HAT DE RIDE, ABRE NO 1",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1592,7 +1643,8 @@
    "note": "BUMBO SAI DO 3, HH SOLTO",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1623,7 +1675,8 @@
    "note": "BUMBO PULSANDO, ARO VARIANDO",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1654,7 +1707,8 @@
    "note": "LEVADA SOUL RETA, CAIXA GRAVE",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1685,7 +1739,8 @@
    "note": "ACENTOS NO 1 E NO 3",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1716,7 +1771,8 @@
    "note": "HH SUTIL, BUMBO ENXUTO",
    "credito": "confirmado",
    "fonte": "Bass Culture (bateria isolada)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1747,7 +1803,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia / MRBM-69",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1778,7 +1835,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia / MRBM-69",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1809,7 +1867,8 @@
    "note": "ONE DROP - ARO - HH TERCINA",
    "credito": "confirmado",
    "fonte": "MusicBrainz (Carly, 1973)",
-   "producer": "Island"
+   "producer": "Island",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1840,7 +1899,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia One drop rhythm (cita Duppy Conqueror)",
-   "producer": "Lee Perry (Upsetters)"
+   "producer": "Lee Perry (Upsetters)",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1871,7 +1931,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia One drop rhythm (cita Small Axe)",
-   "producer": "Lee Perry (Upsetters)"
+   "producer": "Lee Perry (Upsetters)",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1902,7 +1963,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "MusicBrainz (Soul Rebels, Carly 1970)",
-   "producer": "Lee Perry (Upsetters)"
+   "producer": "Lee Perry (Upsetters)",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1933,7 +1995,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "MusicBrainz (Carly, 1971)",
-   "producer": "Lee Perry"
+   "producer": "Lee Perry",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1964,7 +2027,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia One drop rhythm (Legend)",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -1995,7 +2059,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia One drop rhythm (Legend)",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -2026,7 +2091,8 @@
    "note": "ONE DROP - ARO - HH TERCINA",
    "credito": "confirmado",
    "fonte": "thewailers.com (créditos de 1976)",
-   "producer": "Tuff Gong"
+   "producer": "Tuff Gong",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -2057,7 +2123,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "thewailers.com / Bass Culture",
-   "producer": "Peter Tosh"
+   "producer": "Peter Tosh",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -2088,7 +2155,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Blackheart Man",
-   "producer": "Solomonic"
+   "producer": "Solomonic",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -2119,7 +2187,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "Wikipedia Carlton Barrett / Bass Culture",
-   "producer": "Augustus Pablo"
+   "producer": "Augustus Pablo",
+   "variant": 0
   },
   {
    "drummer": 2,
@@ -2150,7 +2219,8 @@
    "note": "TERCINAS, FANTASMAS E ACENTOS",
    "credito": "confirmado",
    "fonte": "Bonedo (transcrição)",
-   "producer": "King Tubby"
+   "producer": "King Tubby",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2181,7 +2251,8 @@
    "note": "TOQUE DUPLO NO ARO",
    "credito": "confirmado",
    "fonte": "Wikipedia Sly Dunbar / DancehallMag",
-   "producer": "Jo Jo Hoo Kim (Channel One)"
+   "producer": "Jo Jo Hoo Kim (Channel One)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2212,7 +2283,8 @@
    "note": "BUMBO DOBRADO PUXANDO O 3",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Jo Jo Hoo Kim (Channel One)"
+   "producer": "Jo Jo Hoo Kim (Channel One)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2243,7 +2315,8 @@
    "note": "STEPPERS COM CAIXA E ARO",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2274,7 +2347,8 @@
    "note": "STEPPERS PESADO, SYNDRUM",
    "credito": "confirmado",
    "fonte": "Wikipedia Sinsemilla / DancehallMag",
-   "producer": "Sly & Robbie"
+   "producer": "Sly & Robbie",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2305,7 +2379,8 @@
    "note": "RUB A DUB COM SWISH NO HI-HAT",
    "credito": "confirmado",
    "fonte": "PopMatters / kalamu (análise)",
-   "producer": "Sly & Robbie"
+   "producer": "Sly & Robbie",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2336,7 +2411,8 @@
    "note": "STEPPERS MILITANTE",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Jo Jo Hoo Kim (Channel One)"
+   "producer": "Jo Jo Hoo Kim (Channel One)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2367,7 +2443,8 @@
    "note": "ONE DROP - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia Sly Dunbar",
-   "producer": "Lee Perry (Black Ark)"
+   "producer": "Lee Perry (Black Ark)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2398,7 +2475,8 @@
    "note": "QUATRO RETO, UM TAKE SO",
    "credito": "confirmado",
    "fonte": "RBMA / Reggaeville (entrevista)",
-   "producer": "Lee Perry"
+   "producer": "Lee Perry",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2429,7 +2507,8 @@
    "note": "ROCKERS - ARO - HH 1/16",
    "credito": "confirmado",
    "fonte": "Christgau / DancehallMag",
-   "producer": "Joe Gibbs"
+   "producer": "Joe Gibbs",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2460,7 +2539,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "confirmado",
    "fonte": "DancehallMag (10 essenciais)",
-   "producer": "Peter Tosh"
+   "producer": "Peter Tosh",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2491,7 +2571,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "RBMA / DancehallMag",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2522,7 +2603,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "Wikipedia Sly Dunbar (discos de Dennis Brown)",
-   "producer": "Sly & Robbie"
+   "producer": "Sly & Robbie",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2553,7 +2635,8 @@
    "note": "MARCHA, BATERIA NA FRENTE",
    "credito": "confirmado",
    "fonte": "RBMA / Gleaner",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2584,7 +2667,8 @@
    "note": "STEPPERS PESADO, CAIXA + ARO",
    "credito": "confirmado",
    "fonte": "Will Hermes (citação de Sly) / RBMA",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2615,7 +2699,8 @@
    "note": "ROCKERS - CAIXA - HH 1/16",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2646,7 +2731,8 @@
    "note": "ROCKERS - CAIXA - HH 1/8",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Sly & Robbie"
+   "producer": "Sly & Robbie",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2677,7 +2763,8 @@
    "note": "ROCKERS - CAIXA - HH 1/16",
    "credito": "confirmado",
    "fonte": "PopMatters (Red)",
-   "producer": "Sly & Robbie"
+   "producer": "Sly & Robbie",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2708,7 +2795,8 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2739,7 +2827,8 @@
    "note": "ROCKERS - CAIXA - HH 1/16",
    "credito": "confirmado",
    "fonte": "DancehallMag (10 essenciais)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2770,7 +2859,8 @@
    "note": "ROCKERS - CAIXA - HH 1/16",
    "credito": "confirmado",
    "fonte": "Wikipedia Sly Dunbar (Dennis Brown) / MRBM-69",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2801,7 +2891,8 @@
    "note": "BATERIA ELETRONICA DO SLY",
    "credito": "confirmado",
    "fonte": "DancehallMag / RBMA",
-   "producer": "Sly & Robbie"
+   "producer": "Sly & Robbie",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2832,7 +2923,8 @@
    "note": "MPC-60, DANCA AFRICANA",
    "credito": "confirmado",
    "fonte": "RBMA / Reggaeville (entrevista)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2863,7 +2955,8 @@
    "note": "ROCKERS - CAIXA - HH 1/16",
    "credito": "confirmado",
    "fonte": "RBMA (palestra Sly & Robbie)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2894,7 +2987,8 @@
    "note": "ROCKERS - CAIXA - HH 1/16",
    "credito": "banda confirmada",
    "fonte": "MRBM-69 (créditos de produção)",
-   "producer": "Sly & Robbie (Taxi)"
+   "producer": "Sly & Robbie (Taxi)",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2925,7 +3019,8 @@
    "note": "FLY CYMBAL ANTES DO FLYING",
    "credito": "confirmado",
    "fonte": "RBMA (palestra) / enkismusicrecords",
-   "producer": "Lloyd Campbell"
+   "producer": "Lloyd Campbell",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2956,7 +3051,8 @@
    "note": "FLY CYMBAL DE 1971",
    "credito": "conflito entre fontes",
    "fonte": "Sly diz que é dele (RBMA, Wikipedia); o santadavis.com também lista",
-   "producer": "Winston Riley"
+   "producer": "Winston Riley",
+   "variant": 0
   },
   {
    "drummer": 3,
@@ -2987,16 +3083,17 @@
    "note": "ROCKERS - ARO - HH 1/8",
    "credito": "banda confirmada",
    "fonte": "MRBM-69 (créditos)",
-   "producer": "Sly & Robbie / Tappa Zukie"
+   "producer": "Sly & Robbie / Tappa Zukie",
+   "variant": 0
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Under Mi Sleng Teng",
    "artist": "Wayne Smith",
    "year": 1985,
    "bpm": 90,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3018,16 +3115,17 @@
    "note": "CASIO MT-40: PRESET ROCK",
    "credito": "confirmado",
    "fonte": "Wikipedia Casio MT-40 / Sleng Teng",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 0
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Tempo",
    "artist": "Anthony Red Rose",
    "year": 1985,
    "bpm": 88,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 2,
@@ -3049,16 +3147,17 @@
    "note": "OBERHEIM DX: CAIXA COM ARO",
    "credito": "confirmado",
    "fonte": "Wax Poetics / Gleaner",
-   "producer": "King Tubby (Firehouse)"
+   "producer": "King Tubby (Firehouse)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Punaany",
    "artist": "Admiral Bailey",
    "year": 1986,
    "bpm": 94,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3077,19 +3176,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 8432,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "confirmado",
    "fonte": "John Masouri / jahtari",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Duck",
    "artist": "Little John",
    "year": 1985,
    "bpm": 94,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3108,19 +3208,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 4082,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "confirmado",
    "fonte": "John Masouri (Punany, Duck, Cat's Paw)",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Chase Vampire",
    "artist": "Wayne Smith",
    "year": 1986,
    "bpm": 92,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3139,19 +3240,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 5370,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Agony",
    "artist": "Pinchers",
    "year": 1987,
    "bpm": 90,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3170,19 +3272,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 6042,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69 / jahtari",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Kuff",
    "artist": "Frankie Paul",
    "year": 1987,
    "bpm": 92,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3201,19 +3304,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 5520,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Head To Toe",
    "artist": "Frankie Paul",
    "year": 1987,
    "bpm": 92,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3232,19 +3336,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 1904,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Sara",
    "artist": "Frankie Paul",
    "year": 1987,
    "bpm": 88,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3263,19 +3368,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 5102,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Tonight",
    "artist": "King Jammy",
    "year": 1987,
    "bpm": 88,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3294,19 +3400,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 5288,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Ring The Alarm",
    "artist": "Tenor Saw",
    "year": 1985,
    "bpm": 90,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3325,19 +3432,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 2432,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "Winston Riley (Techniques)"
+   "producer": "Winston Riley (Techniques)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Boops",
    "artist": "Super Cat",
    "year": 1986,
    "bpm": 90,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3356,19 +3464,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 9588,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69 / Apple Music (Riley vs Steely & Clevie)",
-   "producer": "Winston Riley (Techniques)"
+   "producer": "Winston Riley (Techniques)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Mud Up",
    "artist": "Super Cat",
    "year": 1987,
    "bpm": 92,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3387,19 +3496,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 9048,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "Kenneth Black"
+   "producer": "Kenneth Black",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Peanie Peanie",
    "artist": "Shabba Ranks",
    "year": 1987,
    "bpm": 92,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3418,19 +3528,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 9484,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "Bobby Digital"
+   "producer": "Bobby Digital",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Rumours",
    "artist": "Gregory Isaacs",
    "year": 1988,
    "bpm": 84,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 1,
@@ -3449,19 +3560,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 6618,
-   "note": "ROCKERS - ARO - HH 1/16",
+   "note": "OBERHEIM DMX - ARO NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69 / Grammy.com",
-   "producer": "Gussie Clarke (Music Works)"
+   "producer": "Gussie Clarke (Music Works)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Crank Angle",
    "artist": "King Tubby All Stars",
    "year": 1985,
    "bpm": 88,
    "approx": true,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3480,19 +3592,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 5680,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "riddimsworld",
-   "producer": "King Tubby (Firehouse)"
+   "producer": "King Tubby (Firehouse)",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Gun In A Baggy",
    "artist": "Little Lenny",
    "year": 1989,
    "bpm": 96,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3511,10 +3624,11 @@
    "kit": 1,
    "bars": 4,
    "seed": 3540,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "Tony Kelly"
+   "producer": "Tony Kelly",
+   "variant": 1
   },
   {
    "drummer": 4,
@@ -3545,7 +3659,8 @@
    "note": "POCOMANIA: A BASE DO DEMBOW",
    "credito": "confirmado",
    "fonte": "Berklee / Medium (citação de Clevie)",
-   "producer": "Steely & Clevie"
+   "producer": "Steely & Clevie",
+   "variant": 0
   },
   {
    "drummer": 4,
@@ -3576,7 +3691,8 @@
    "note": "DEMBOW: BOOM-CH-BOOM-CHICK",
    "credito": "confirmado",
    "fonte": "Berklee / OkayPlayer",
-   "producer": "Steely & Clevie"
+   "producer": "Steely & Clevie",
+   "variant": 0
   },
   {
    "drummer": 4,
@@ -3607,16 +3723,17 @@
    "note": "DEMBOW DE BOBBY DIGITAL",
    "credito": "confirmado",
    "fonte": "Wikipedia Dem Bow / Berklee",
-   "producer": "Bobby Digital"
+   "producer": "Bobby Digital",
+   "variant": 0
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Top Ten",
    "artist": "Terror Fabulous",
    "year": 1992,
    "bpm": 92,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3635,19 +3752,20 @@
    "kit": 1,
    "bars": 4,
    "seed": 4614,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "Bobby Digital"
+   "producer": "Bobby Digital",
+   "variant": 1
   },
   {
-   "drummer": 4,
+   "drummer": 3,
    "song": "Sleng Teng Resurrection",
    "artist": "Luciano",
    "year": 2005,
    "bpm": 96,
    "approx": false,
-   "style": 0,
+   "style": 5,
    "kick": 17,
    "snare": 68,
    "backbeat": 0,
@@ -3666,10 +3784,395 @@
    "kit": 1,
    "bars": 4,
    "seed": 9270,
-   "note": "ROCKERS - CAIXA - HH 1/16",
+   "note": "OBERHEIM DMX - CAIXA NO 2 E 4",
    "credito": "banda confirmada",
    "fonte": "MRBM-69",
-   "producer": "King Jammy (Jammys)"
+   "producer": "King Jammy (Jammys)",
+   "variant": 1
+  },
+  {
+   "drummer": 3,
+   "approx": false,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (nov/2026)",
+   "producer": "Lenky (40/40 Productions)",
+   "song": "Diwali Riddim",
+   "artist": "Lenky (Steven Marsden)",
+   "year": 2002,
+   "bpm": 100,
+   "style": 4,
+   "kick": 85,
+   "seed": 2002,
+   "note": "PALMA 3-3-2, BUMBO 4 NO CHAO",
+   "fonte": "Greensleeves Rhythm Album #27 / Riddim World",
+   "variant": 0
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (nov/2026)",
+   "producer": "Dancehall anos 2000",
+   "song": "Bounce (padrão)",
+   "artist": "Dancehall anos 2000",
+   "year": 2004,
+   "bpm": 100,
+   "style": 4,
+   "kick": 68,
+   "seed": 2004,
+   "note": "BUMBO NO A DO 2, ARO NO & DO 1",
+   "fonte": "padrão do MRDM-12",
+   "variant": 1
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (nov/2026)",
+   "producer": "Dancehall anos 2000",
+   "song": "Digital Pontuado (padrão)",
+   "artist": "Dancehall anos 2000",
+   "year": 2006,
+   "bpm": 100,
+   "style": 4,
+   "kick": 153,
+   "seed": 2006,
+   "note": "BUMBO INTEIRO NO 3-3-2",
+   "fonte": "padrão do MRDM-12",
+   "variant": 2
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 204,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição",
+   "song": "Dembow 2K (padrão)",
+   "artist": "Dancehall anos 2000",
+   "year": 2008,
+   "bpm": 100,
+   "style": 4,
+   "kick": 85,
+   "seed": 2008,
+   "note": "DEMBOW + PALMA NO 2 E NO 4",
+   "fonte": "padrão do MRDM-12",
+   "producer": "Dancehall anos 2000",
+   "variant": 3
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição",
+   "song": "Applause Riddim",
+   "artist": "Jah Snowcone",
+   "year": 2004,
+   "bpm": 100,
+   "style": 4,
+   "kick": 85,
+   "seed": 2004,
+   "variant": 4,
+   "note": "PALMA INSISTENTE NO 2 E NO 4",
+   "fonte": "Electronic Beats: Genre Guide Dancehall; Stereogum",
+   "producer": "Rohan 'Jah Snowcone' Fuller"
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição",
+   "song": "Buzz Riddim",
+   "artist": "Black Shadow",
+   "year": 2001,
+   "bpm": 100,
+   "style": 4,
+   "kick": 68,
+   "seed": 2001,
+   "variant": 5,
+   "note": "ONE DROP RAPIDO, ARO NO &",
+   "fonte": "Miami New Times (Troyton Rami)",
+   "producer": "Troyton Rami & Roger Mackenzie"
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição",
+   "song": "Coolie Dance Riddim",
+   "artist": "Scatta Burrell",
+   "year": 2003,
+   "bpm": 100,
+   "style": 4,
+   "kick": 153,
+   "seed": 2003,
+   "variant": 6,
+   "note": "BUMBO E PALMA 3-3-2, CONGA",
+   "fonte": "Riddim World; Miami New Times",
+   "producer": "Cordell 'Scatta' Burrell"
+  },
+  {
+   "drummer": 3,
+   "approx": true,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição",
+   "song": "Mad Antz Riddim",
+   "artist": "Don Corleon",
+   "year": 2002,
+   "bpm": 100,
+   "style": 4,
+   "kick": 153,
+   "seed": 2002,
+   "variant": 7,
+   "note": "HI-HAT ABERTO NO &",
+   "fonte": "Riddim World; Sleek Jamaica",
+   "producer": "Don Corleon"
+  },
+  {
+   "drummer": 3,
+   "approx": false,
+   "snare": 68,
+   "backbeat": 0,
+   "hat": 1,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "kit": 0,
+   "bars": 4,
+   "credito": "padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição",
+   "song": "Fiesta Riddim",
+   "artist": "Dave Kelly",
+   "year": 2003,
+   "bpm": 94,
+   "style": 4,
+   "kick": 49,
+   "seed": 2003,
+   "variant": 8,
+   "note": "BUMBO 1, 3 E & DO 3, ARO",
+   "fonte": "Riddim World (94 BPM)",
+   "producer": "Dave Kelly (Madhouse)"
+  },
+  {
+   "approx": true,
+   "backbeat": 0,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "bars": 4,
+   "credito": "preset de base do estilo (MRD-12 2.4)",
+   "fonte": "padrão do MRDM-12",
+   "producer": "MRDM-12",
+   "drummer": 4,
+   "song": "Boom Bap (base)",
+   "artist": "MRDM-12",
+   "year": 1992,
+   "bpm": 90,
+   "style": 2,
+   "kick": 17,
+   "snare": 68,
+   "hat": 0,
+   "kit": 0,
+   "seed": 1992,
+   "variant": 0,
+   "note": "BOOM BAP RETO, CAIXA NO 2 E 4"
+  },
+  {
+   "approx": true,
+   "backbeat": 0,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "bars": 4,
+   "credito": "preset de base do estilo (MRD-12 2.4)",
+   "fonte": "padrão do MRDM-12",
+   "producer": "MRDM-12",
+   "drummer": 3,
+   "song": "Casio MT-40 Rock (base)",
+   "artist": "MRDM-12",
+   "year": 1985,
+   "bpm": 90,
+   "style": 5,
+   "kick": 17,
+   "snare": 68,
+   "hat": 1,
+   "kit": 1,
+   "seed": 1985,
+   "variant": 0,
+   "note": "CASIO MT-40: PRESET ROCK"
+  },
+  {
+   "approx": true,
+   "backbeat": 0,
+   "swing": 0,
+   "swingAll": true,
+   "dyn": 1,
+   "rnd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": false,
+   "intro": false,
+   "bars": 4,
+   "credito": "preset de base do estilo (MRD-12 2.4)",
+   "fonte": "padrão do MRDM-12",
+   "producer": "MRDM-12",
+   "drummer": 3,
+   "song": "Oberheim DMX (base)",
+   "artist": "MRDM-12",
+   "year": 1986,
+   "bpm": 90,
+   "style": 5,
+   "kick": 17,
+   "snare": 68,
+   "hat": 1,
+   "kit": 1,
+   "seed": 1986,
+   "variant": 1,
+   "note": "OBERHEIM DMX: CAIXA COM ARO"
   }
  ]
 }
