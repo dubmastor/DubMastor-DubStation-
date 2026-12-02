@@ -86,10 +86,8 @@ namespace
             case Drummer::CarltonBarrett: return {  0.04, { 0.006,  0.018,  0.006, 0.010 }, 0.6, 0.00, 0.00, 1.2 };
             // Sly & Robbie: rockers em cima do tempo (até um tiquinho na frente), hi-hat de semicolcheia
             case Drummer::SlyDunbar:      return {  0.00, {-0.003, -0.005, -0.002, -0.003 }, 1.3, 0.05, 0.08, 0.9 };
-            // máquina: sem balanço, sem enfeites, sem ghost notes
-            case Drummer::Digikal:        return {  0.00, { 0.000,  0.000,  0.000, 0.000 }, 0.0, 0.00, 0.00, 0.0 };
-            // dancehall anos 2000 (MPC / Triton): reto e no grid, sem enfeites nem ghost notes de caixa
-            case Drummer::Dancehall2K:    return {  0.00, { 0.000,  0.000,  0.000, 0.000 }, 0.0, 0.00, 0.00, 0.0 };
+            // MÁQUINA: sem tempero (sem balanço, sem enfeites, sem ghost notes)
+            case Drummer::Maquina:        return {  0.00, { 0.000,  0.000,  0.000, 0.000 }, 0.0, 0.00, 0.00, 0.0 };
         }
         return { 0.0, { 0, 0, 0, 0 }, 1.0, 0.0, 0.0, 1.0 };
     }
@@ -147,7 +145,7 @@ namespace
 
             // notas de passagem, no jeito de cada estilo (só onde não há bumbo marcado)
             const double busy = s.drummer == Drummer::CarltonBarrett ? 0.5 : s.drummer == Drummer::StyleScott ? 0.7
-                              : (s.drummer == Drummer::Digikal || s.drummer == Drummer::Dancehall2K) ? 0.0 : 1.0;
+                              : (s.drummer == Drummer::Maquina || s.style == Style::Digital) ? 0.0 : 1.0;
             auto pickup = [&] (int st, double p, int vel)
             {
                 if (st % 2 == 0 && maskHas (s.kickMask, st / 2)) return;
@@ -168,34 +166,25 @@ namespace
                     break;
                 case Style::Dembow:
                 case Style::Dancehall2K:
+                case Style::Digital:
                     break;   // dembow: o bumbo é só o quatro no chão (o DANCEHALL 2K nem passa por aqui)
             }
 
-            // DANCEHALL 2K: as semicolcheias do padrão de cada estilo (o resto vem da BATIDA PRINCIPAL)
-            if (s.drummer == Drummer::Dancehall2K)
-            {
-                auto dh = [&] (int st, double p, int vel)
-                {
-                    if (! b.has (stepPos (bar, st), gm::Kick) && rng.chance (p)) b.add (stepPos (bar, st), gm::Kick, vel);
-                };
-                switch (s.style)
-                {
-                    case Style::Rockers: dh (15, r * 0.30, 92); break;                 // DIWALI: às vezes um bumbo no "a" do 4
-                    case Style::OneDrop: dh (7, 1.0, 100); dh (15, r * 0.25, 88); break; // BOUNCE: empurrão no "a" do 2
-                    case Style::BoomBap: dh (3, 1.0, 104); dh (11, 1.0, 104); break;    // DIGITAL PONTUADO: 3-3-2 nos dois meios
-                    case Style::Dembow:
-                    case Style::Dancehall2K: break;
-                }
-                continue;
-            }
-
-            // assinatura de bumbo do baterista (fora do Boom Bap e do Dembow, que são de máquina)
-            if (s.style == Style::BoomBap || s.style == Style::Dembow) continue;
             auto extra = [&] (int st, double p, int vel)
             {
                 if (st % 2 == 0 && maskHas (s.kickMask, st / 2)) return;
                 if (! b.has (stepPos (bar, st), gm::Kick) && rng.chance (p)) b.add (stepPos (bar, st), gm::Kick, vel);
             };
+
+            // estilo DIGITAL (a alma): o bumbo de cada máquina
+            if (s.style == Style::Digital)
+            {
+                if (isMT40 (s)) extra (6, 1.0, 104);            // MT-40 "Rock": bumbo também no "e" do 2
+                else            extra (7, 0.5 + r * 0.4, 100);  // DMX: semicolcheia empurrando o 3
+            }
+
+            // assinatura de bumbo do baterista (o tempero; fora do Boom Bap e do Dembow, que são de máquina)
+            if (s.style == Style::BoomBap || s.style == Style::Dembow) continue;
             switch (s.drummer)
             {
                 case Drummer::SlyDunbar:
@@ -213,12 +202,8 @@ namespace
                     break;
                 case Drummer::CarltonBarrett:
                     break;   // bumbo econômico: só a BATIDA PRINCIPAL
-                case Drummer::Digikal:
-                    if (isMT40 (s)) extra (6, 1.0, 104);            // MT-40 "Rock": bumbo também no "e" do 2
-                    else            extra (7, 0.5 + r * 0.4, 100);  // DMX: semicolcheia empurrando o 3
-                    break;
-                case Drummer::Dancehall2K:
-                    break;   // tratado acima
+                case Drummer::Maquina:
+                    break;   // sem tempero
             }
         }
     }
@@ -251,7 +236,7 @@ namespace
             for (int st : backbeats)
             {
                 // no compasso final, às vezes a caixa vem "cheia" com flam
-                if (! s.strict && lastBar && s.bars > 1 && ! backbeats.empty() && st == backbeats.back() && s.drummer != Drummer::Digikal && s.drummer != Drummer::Dancehall2K && rng.chance (r * 0.5))
+                if (! s.strict && lastBar && s.bars > 1 && ! backbeats.empty() && st == backbeats.back() && s.drummer != Drummer::Maquina && s.style != Style::Digital && rng.chance (r * 0.5))
                 {
                     b.add (stepPos (bar, st) - 0.03, gm::Snare, 60);
                     b.add (stepPos (bar, st), gm::Snare, 114);
@@ -268,10 +253,6 @@ namespace
             {
                 for (int st : { 3, 6, 11, 14 })
                     addBackbeat (b, stepPos (bar, st), s.backbeat, (st == 3 || st == 11) ? 104 : 96);
-                // DANCEHALL 2K no DEMBOW ("DEMBOW 2K"): a palma marca o 2 e o 4 por cima da figura do dembow
-                if (s.drummer == Drummer::Dancehall2K)
-                    for (int st : { 4, 12 })
-                        b.add (stepPos (bar, st), gm::HandClap, 108, 0.0625);
                 if (s.strict) continue;
                 if ((lastBar && s.bars > 1) || rng.chance (0.20 + r * 0.40))
                     for (int st : { 12, 13, 15 })
@@ -279,19 +260,9 @@ namespace
                 continue;
             }
 
-            // DANCEHALL 2K: a palma no 3-3-2 por cima da caixa no 2 e no 4 (é a figura do estilo: fica até no modo
-            // "de livro"); no BOUNCE (One Drop) o aro cutuca o "&" do 1 e do 3
-            if (s.drummer == Drummer::Dancehall2K)
-            {
-                for (int st : { 3, 6, 11, 14 })
-                    b.add (stepPos (bar, st), gm::HandClap, (st == 3 || st == 11) ? 104 : 96, 0.0625);
-                if (s.style == Style::OneDrop)
-                    for (int st : { 2, 10 }) b.add (stepPos (bar, st), gm::SideStick, 84, 0.0625);
-                if (s.strict) continue;
-                // ghost da palma no "a" do 4, chamando o compasso seguinte
-                if (! lastBar && rng.chance (r * 0.35)) b.add (stepPos (bar, 15), gm::HandClap, (int) rng.range (52, 70), 0.0625);
-                continue;
-            }
+            // estilo DIGITAL (a alma): na DMX a caixa vem dobrada com o aro (o "clap" do dancehall dos anos 80)
+            if (s.style == Style::Digital && ! isMT40 (s))
+                for (int st : backbeats) if (! b.has (stepPos (bar, st), gm::SideStick)) b.add (stepPos (bar, st), gm::SideStick, 96);
 
             if (s.strict) continue;   // reggae de livro: só a batida principal
 
@@ -309,7 +280,7 @@ namespace
             if (s.style == Style::BoomBap)
                 for (int st : { 7, 9, 15 })
                     if (rng.chance (0.15 + r * 0.35)) b.add (stepPos (bar, st), gm::Snare, (int) rng.range (34, 52));
-            if (s.style == Style::BoomBap || (s.machine && s.drummer != Drummer::Digikal)) continue;
+            if (s.style == Style::BoomBap || (s.machine && s.style != Style::Digital)) continue;
 
             // assinatura de caixa do baterista
             switch (s.drummer)
@@ -330,11 +301,8 @@ namespace
                     if (! lastBar && rng.chance (0.10 + r * 0.25))
                         b.add (stepPos (bar, 15), gm::Snare, 84);
                     break;
-                case Drummer::Digikal:
-                    // DMX: caixa dobrada com o aro (o "clap" do dancehall dos anos 80)
-                    if (! isMT40 (s))
-                        for (int st : backbeats) if (! b.has (stepPos (bar, st), gm::SideStick)) b.add (stepPos (bar, st), gm::SideStick, 96);
-                    break;
+                case Drummer::Maquina:
+                    break;   // sem tempero
                 case Drummer::SlyDunbar:
                     // arrasto (drag) de duas notas antes da caixa e um "chip" de aro no "e" do 4
                     if (! backbeats.empty() && rng.chance (0.15 + r * 0.35))
@@ -346,8 +314,6 @@ namespace
                     if (rng.chance (0.12 + r * 0.30))
                         b.add (stepPos (bar, 14), gm::SideStick, 78);
                     break;
-                case Drummer::Dancehall2K:
-                    break;   // tratado acima
             }
         }
     }
@@ -356,7 +322,7 @@ namespace
     // Assinatura de hi-hat de cada baterista, aplicada por cima da figura escolhida
     bool isHat (int n) { return n == gm::ClosedHat || n == gm::OpenHat || n == gm::PedalHat; }
 
-    void hatSignature (Builder& b, int bar, Rng& rng, double r)
+    void hatSignature (Builder& b, int bar, Rng& rng, double r, bool presetHats = false)
     {
         const auto& s = b.s;
         const double t0 = barStart (bar);
@@ -367,11 +333,32 @@ namespace
             return false;
         };
 
+        // estilo DIGITAL (a alma): o hi-hat de cada máquina; o baterista enfeita por cima
+        if (s.style == Style::Digital && ! presetHats)
+        {
+            removeHats (0.0, 4.0);
+            if (isMT40 (s))
+            {
+                // MT-40: colcheias fechadas, todas iguais (a caixinha não tem dinâmica)
+                for (int e8 = 0; e8 < 8; ++e8) b.add (t0 + e8 * 0.5, gm::ClosedHat, 90);
+            }
+            else
+            {
+                // DMX: semicolcheias com acento no contratempo e hi-hat aberto no "e" do 4
+                for (int st = 0; st < kStepsPerBar; ++st)
+                {
+                    if (st == 14 && rng.chance (0.6 + r * 0.3)) { b.add (t0 + st * kStep, gm::OpenHat, 100, 0.22); ++st; continue; }
+                    b.add (t0 + st * kStep, gm::ClosedHat, st % 4 == 2 ? 104 : (st % 4 == 0 ? 80 : 60));
+                }
+            }
+            presetHats = true;
+        }
+
         // figuras de hi-hat que já são a assinatura de quem as criou: nada por cima
-        if (s.hatPattern == HatPattern::FlyingCymbal || s.hatPattern == HatPattern::OpenOnOne)
+        if (! presetHats && (s.hatPattern == HatPattern::FlyingCymbal || s.hatPattern == HatPattern::OpenOnOne))
             return;
 
-        if (s.hatPattern == HatPattern::Triplets)
+        if (! presetHats && s.hatPattern == HatPattern::Triplets)
         {
             // Carlton: acento na última nota da tercina, puxando para o tempo seguinte
             if (s.drummer == Drummer::CarltonBarrett)
@@ -425,47 +412,8 @@ namespace
                 break;
             }
 
-            case Drummer::Digikal:
-            {
-                removeHats (0.0, 4.0);
-                if (isMT40 (s))
-                {
-                    // MT-40: colcheias fechadas, todas iguais (a caixinha não tem dinâmica)
-                    for (int e8 = 0; e8 < 8; ++e8) b.add (t0 + e8 * 0.5, gm::ClosedHat, 90);
-                }
-                else
-                {
-                    // DMX: semicolcheias com acento no contratempo e hi-hat aberto no "e" do 4
-                    for (int st = 0; st < kStepsPerBar; ++st)
-                    {
-                        if (st == 14 && rng.chance (0.6 + r * 0.3)) { b.add (t0 + st * kStep, gm::OpenHat, 100, 0.22); ++st; continue; }
-                        b.add (t0 + st * kStep, gm::ClosedHat, st % 4 == 2 ? 104 : (st % 4 == 0 ? 80 : 60));
-                    }
-                }
-                break;
-            }
-
-            case Drummer::Dancehall2K:
-            {
-                // DIWALI (e Dembow): semicolcheias com acento no "&"; BOUNCE: só o "&" de cada tempo;
-                // DIGITAL PONTUADO: tudo menos o "e" (x.xx). Hi-hat aberto no "&" do 4 do último compasso.
-                removeHats (0.0, 4.0);
-                const bool lastBar = bar == s.bars - 1;
-                for (int st = 0; st < kStepsPerBar; ++st)
-                {
-                    if (s.style == Style::OneDrop && st % 4 != 2) continue;
-                    if (s.style == Style::BoomBap && st % 4 == 1) continue;
-                    const int vel = st % 4 == 2 ? 100 : (st % 4 == 0 ? 72 : 52);
-                    if (st == 14 && s.style != Style::OneDrop && (lastBar || rng.chance (r * 0.4)))
-                    {
-                        b.add (t0 + st * kStep, gm::OpenHat, 98, 0.22);
-                        ++st;   // deixa o aberto soar
-                        continue;
-                    }
-                    b.add (t0 + st * kStep, gm::ClosedHat, vel, 0.0625);
-                }
-                break;
-            }
+            case Drummer::Maquina:
+                break;   // sem tempero
 
             case Drummer::SlyDunbar:
             {
@@ -509,7 +457,7 @@ namespace
                     if (! isHat (e.note) || e.beat < t0 || e.beat >= t0 + 4.0) return false;
                     const double frac = e.beat - std::floor (e.beat);
                     const bool sixteenth = nearly (frac, 0.25) || nearly (frac, 0.75);
-                    return sixteenth && s.hatPattern != HatPattern::Sixteenths && rng.chance (0.7);
+                    return sixteenth && ! presetHats && s.hatPattern != HatPattern::Sixteenths && rng.chance (0.7);
                 }), b.ev.end());
                 for (double beat : { 0.5, 1.5, 2.5, 3.5 })
                     if (! hatAt (beat)) b.add (t0 + beat, gm::ClosedHat, 104);
@@ -650,7 +598,7 @@ namespace
     using Fill = std::vector<Hit>;
 
     // Viradas características de cada baterista (sempre resolvendo no "1" seguinte)
-    const std::vector<Fill>& fillsOf (Drummer d)
+    const std::vector<Fill>& fillsOf (Drummer d, Style st)
     {
         static const std::vector<Fill> scott =
         {
@@ -711,11 +659,10 @@ namespace
         };
         switch (d)
         {
-            case Drummer::Dancehall2K: return dancehall;
             case Drummer::StyleScott: return scott;
             case Drummer::SantaDavis: return santa;
             case Drummer::SlyDunbar:  return sly;
-            case Drummer::Digikal:    return digikal;
+            case Drummer::Maquina:    return st == Style::Dancehall2K ? dancehall : digikal;   // viradas de máquina
             default:                  return carlton;
         }
     }
@@ -723,13 +670,14 @@ namespace
     // Coloca uma virada no compasso `bar` do builder. Devolve onde ela começa.
     double placeFill (Builder& b, int bar, Rng& rng, double r)
     {
-        const auto& all = fillsOf (b.s.drummer);
+        const auto& all = fillsOf (b.s.drummer, b.s.style);
         Fill f = all[(size_t) rng.pick ((int) all.size())];
-        if (b.s.drummer == Drummer::Digikal)
+        const bool machineFill = b.s.drummer == Drummer::Maquina && b.s.style != Style::Dancehall2K;
+        if (machineFill)
             f = isMT40 (b.s) ? all[(size_t) rng.pick (2)] : all[2];
 
         // virada longa: começa meio tempo antes (a máquina não improvisa)
-        if (b.s.drummer != Drummer::Digikal && rng.chance (0.20 + r * 0.5))
+        if (b.s.drummer != Drummer::Maquina && rng.chance (0.20 + r * 0.5))
             f.insert (f.begin(), { 2.5, gm::Snare, 66 });
 
         double first = 4.0;
@@ -743,7 +691,7 @@ namespace
         for (size_t i = 0; i < f.size(); ++i)
         {
             const auto& h = f[i];
-            if (b.s.drummer == Drummer::Digikal) { b.add (barStart (bar) + h.beat, h.note, h.vel); continue; }
+            if (b.s.drummer == Drummer::Maquina) { b.add (barStart (bar) + h.beat, h.note, h.vel); continue; }
             if (i > 0 && i + 1 < f.size() && rng.chance (r * 0.12)) continue; // deixa um buraco
             b.add (barStart (bar) + h.beat, h.note, h.vel + (int) rng.range (-6, 6));
         }
@@ -759,7 +707,7 @@ namespace
         for (int bar = 0; bar < s.bars; ++bar)
         {
             const bool fillBar = s.fill && bar == s.bars - 1;
-            if (! fillBar && s.drummer != Drummer::Digikal && s.drummer != Drummer::Dancehall2K && rng.chance (r * 0.30))
+            if (! fillBar && s.drummer != Drummer::Maquina && s.style != Style::Digital && rng.chance (r * 0.30))
             {
                 b.add (stepPos (bar, 6), gm::TomHigh, (int) rng.range (70, 90));
                 if (rng.chance (0.5)) b.add (stepPos (bar, 7), gm::TomMid, (int) rng.range (70, 90));
@@ -767,16 +715,10 @@ namespace
         }
 
         // Sly Dunbar: o syndrum "pew" no "a" do 4 de alguns compassos
-        if (s.drummer == Drummer::SlyDunbar && ! s.machine && s.drummer != Drummer::Digikal)
+        if (s.drummer == Drummer::SlyDunbar && ! s.machine)
             for (int bar = 0; bar < s.bars; ++bar)
                 if (! (s.fill && bar == s.bars - 1) && rng.chance (0.10 + r * 0.35))
                     b.add (stepPos (bar, 15), gm::TomHigh, (int) rng.range (96, 112));
-
-        // DANCEHALL 2K / DIWALI: a conga do take original do Lenky, no tom 1
-        if (s.drummer == Drummer::Dancehall2K && s.style == Style::Rockers)
-            for (int bar = 0; bar < s.bars; ++bar)
-                for (int st : { 2, 7, 10, 15 })
-                    b.add (stepPos (bar, st), gm::TomHigh, st == 2 || st == 10 ? 82 : 72, 0.0625);
 
         if (s.fill)
             placeFill (b, s.bars - 1, rng, r);
@@ -948,8 +890,8 @@ Pattern generate (const Settings& in)
 {
     Settings s = in;
     s.bars = std::clamp (s.bars, 1, 4);
-    if (s.drummer == Drummer::Digikal) { s.machine = true; s.swing = Swing::Straight; }   // tempo de máquina
-    if (s.drummer == Drummer::Dancehall2K) s.swing = Swing::Straight;                      // programado no grid
+    if (s.style == Style::Digital) { s.machine = true; s.swing = Swing::Straight; }   // estilo DIGITAL: tempo de máquina
+    if (s.drummer == Drummer::Maquina) s.swing = Swing::Straight;                      // MÁQUINA: sem tempero, no grid
 
     Builder b { s, {} };
 
@@ -964,9 +906,11 @@ Pattern generate (const Settings& in)
     {
         // estilo DANCEHALL 2K: o riddim dá bumbo, caixa, palma, aro e conga; o hi-hat é o do baterista
         // (o DANCEHALL 2K usa o da tabela)
+        // o hi-hat do riddim é a alma; o baterista enfeita por cima (a MÁQUINA deixa como está)
         buildDancehallStyle (b, snareRng);
-        if (s.drummer == Drummer::Dancehall2K) buildDancehallHats (b);
-        else                                   buildHats (b, hatRng);
+        buildDancehallHats (b);
+        for (int bar = 0; bar < s.bars; ++bar)
+            hatSignature (b, bar, hatRng, s.randHat, true);
     }
     else
     {
@@ -1057,6 +1001,7 @@ const char* styleName (Style s)
         case Style::BoomBap: return "Boom Bap";
         case Style::Dembow:  return "Dembow";
         case Style::Dancehall2K: return "Dancehall 2K";
+        case Style::Digital: return "Digital";
     }
     return "";
 }
@@ -1070,22 +1015,9 @@ uint8_t defaultKickMask (Style s)
         case Style::BoomBap: return 0x29;   // 1, "e" do 2, "e" do 3
         case Style::Dembow:  return 0x55;   // 1, 2, 3 e 4 (quatro no chão)
         case Style::Dancehall2K: return 0x55;   // DIWALI (o riddim escolhido troca: dancehallKickMask)
+        case Style::Digital: return 0x11;       // MT-40 Rock: 1 e 3 (+ o "e" do 2 da própria máquina)
     }
     return 0x11;
-}
-
-uint8_t defaultKickMask (Style s, Drummer d)
-{
-    if (d != Drummer::Dancehall2K) return defaultKickMask (s);
-    switch (s)
-    {
-        case Style::Rockers: return 0x55;   // DIWALI: bumbo nos 4 tempos
-        case Style::OneDrop: return 0x44;   // BOUNCE: junto com a caixa no 2 e no 4 (+ o "a" do 2)
-        case Style::BoomBap: return 0x99;   // DIGITAL PONTUADO: 1, "&" do 2, 3, "&" do 4 (+ o "a" do 1 e do 3)
-        case Style::Dembow:  return 0x55;
-        case Style::Dancehall2K: return 0x55;
-    }
-    return 0x55;
 }
 
 uint8_t defaultSnareMask (Style s) { return s == Style::Dembow ? 0 : 0x44; }   // 2 e 4 (o dembow tem a figura própria)
@@ -1098,13 +1030,12 @@ const char* drummerName (Drummer d)
         case Drummer::SantaDavis:     return "Santa Davis";
         case Drummer::CarltonBarrett: return "Carlton Barrett";
         case Drummer::SlyDunbar:      return "Sly Dunbar";
-        case Drummer::Digikal:        return "Digikal";
-        case Drummer::Dancehall2K:    return "Dancehall 2K";
+        case Drummer::Maquina:        return "Maquina";
     }
     return "";
 }
 
-bool isMT40 (const Settings& s) { return (s.seed % 2u) == 1u; }
+bool isMT40 (const Settings& s) { return s.style == Style::Digital && s.digVariant == 0; }
 
 const char* digikalMachineName (const Settings& s) { return isMT40 (s) ? "Casio MT-40" : "Oberheim DMX"; }
 

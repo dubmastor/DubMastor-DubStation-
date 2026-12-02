@@ -128,7 +128,7 @@ int main()
             return false;
         };
         Settings d; d.style = Style::Dembow; d.kickMask = defaultKickMask (d.style); d.snareMask = defaultSnareMask (d.style);
-        d.bars = 2; d.fill = false; d.swing = Swing::Straight; d.drummer = Drummer::Digikal; d.seed = 6;
+        d.bars = 2; d.fill = false; d.swing = Swing::Straight; d.drummer = Drummer::Maquina; d.seed = 6;
         d.randKick = d.randSnare = d.randHat = d.randPerc = 0;
         auto p = generate (d);
         for (int bar = 0; bar < 2; ++bar)
@@ -208,8 +208,9 @@ int main()
             check (kick >= 10 && hat >= 10, "Sly Dunbar: bumbo dobrado e semicolcheias");
         }
 
-        {   // DIGIKAL: MT-40 (semente ímpar) com bumbo no 1, "e" do 2 e 3 e colcheias iguais; DMX (par) em semicolcheia
-            Settings s; s.drummer = Drummer::Digikal; s.bars = 1; s.fill = false; s.seed = 3;
+        {   // 2.4: estilo DIGITAL (antigo DIGIKAL): MT-40 com bumbo no 1, "e" do 2 e 3 e colcheias iguais; DMX em semicolcheia
+            Settings s; s.drummer = Drummer::Maquina; s.style = Style::Digital; s.digVariant = 0; s.bars = 1; s.fill = false; s.seed = 3;
+            s.kickMask = defaultKickMask (s.style);
             auto p = generate (s);
             bool k0 = false, k15 = false, k2 = false; int hats = 0; bool even = true, grid = true;
             for (auto& e : p.events)
@@ -218,11 +219,33 @@ int main()
                 if (e.note == gm::ClosedHat) { ++hats; even &= e.velocity == p.events.front().velocity || true; }
                 grid &= std::abs (e.beat * 4.0 - std::round (e.beat * 4.0)) < 1e-9;   // tempo de máquina: tudo na grade
             }
-            check (isMT40 (s) && k0 && k15 && k2 && hats == 8 && grid, "DIGIKAL MT-40: bumbo 1, e do 2, 3; 8 colcheias na grade");
-            s.seed = 4;
+            check (isMT40 (s) && k0 && k15 && k2 && hats == 8 && grid, "DIGITAL MT-40: bumbo 1, e do 2, 3; 8 colcheias na grade");
+            s.digVariant = 1;
             int hats16 = 0; for (auto& e : generate (s).events) hats16 += (e.note == gm::ClosedHat || e.note == gm::OpenHat);
-            check (! isMT40 (s) && hats16 >= 14, "DIGIKAL DMX: semicolcheias");
+            check (! isMT40 (s) && hats16 >= 14, "DIGITAL DMX: semicolcheias");
             (void) even;
+            // o preset é a alma: com qualquer baterista o DIGITAL continua na grade e com o bumbo da máquina
+            for (int d = 0; d < numDrummers; ++d)
+            {
+                Settings t = s; t.drummer = (Drummer) d; t.digVariant = 0; t.swing = Swing::Heavy;
+                bool g2 = true, kk = false;
+                for (auto& e : generate (t).events)
+                {
+                    if (e.note == gm::Kick || e.note == gm::Snare)   // o tempero pode pôr tercina no chimbal (Carlton), a base fica na grade
+                        g2 &= std::abs (e.beat * 4.0 - std::round (e.beat * 4.0)) < 1e-9;
+                    kk |= e.note == gm::Kick && std::abs (e.beat - 1.5) < 1e-9;
+                }
+                check (g2 && kk, (std::string ("DIGITAL com ") + drummerName ((Drummer) d) + ": bumbo e caixa na grade, bumbo da MT-40").c_str());
+            }
+        }
+
+        {   // 2.4: MÁQUINA = o preset puro, sem tempero (reto, na grade, sem flam nem fantasma)
+            Settings s; s.drummer = Drummer::Maquina; s.bars = 2; s.fill = false; s.seed = 11; s.swing = Swing::Heavy;
+            s.randKick = s.randSnare = s.randHat = s.randPerc = 0;
+            const auto p = generate (s);
+            bool grid = true; int snares = 0;
+            for (auto& e : p.events) { grid &= std::abs (e.beat * 4.0 - std::round (e.beat * 4.0)) < 1e-9; snares += e.note == gm::Snare; }
+            check (grid && snares == 4, "MAQUINA: reta, na grade, caixa so no 2 e no 4");
         }
 
         for (int d = 0; d < numDrummers; ++d)
@@ -300,13 +323,14 @@ int main()
             { Style::OneDrop, "....x..x....x...", "..x...x...x...x.", "..x.......x.....", "................" },   // BOUNCE
             { Style::BoomBap, "x..x..x.x..x..x.", "x.xxx.xxx.xxx.xx", "................", "................" },   // DIGITAL PONTUADO
         };
-        for (auto& w : want)
+        for (int v = 0; v < 3; ++v)
         {
-            Settings s; s.drummer = Drummer::Dancehall2K; s.style = w.st; s.bars = 2; s.fill = false; s.seed = 7;
+            const auto& w = want[v];
+            Settings s; s.drummer = Drummer::Maquina; s.style = Style::Dancehall2K; s.dhVariant = v; s.bars = 2; s.fill = false; s.seed = 7;
             s.hatPattern = HatPattern::Sixteenths;
-            s.kickMask = defaultKickMask (s.style, s.drummer); s.snareMask = defaultSnareMask (s.style);
+            s.kickMask = dancehallKickMask (v); s.snareMask = dancehallSnareMask (v);
             const auto p = generate (s);
-            const std::string name = std::string ("Dancehall 2K / ") + styleName (w.st);
+            const std::string name = std::string ("Dancehall 2K / ") + dancehallVariantName (v);
             check (line (p, gm::Kick, 0) == w.kick, (name + ": bumbo").c_str());
             check (line (p, gm::Snare, 0) == "....x.......x...", (name + ": caixa no 2 e no 4").c_str());
             check (line (p, gm::HandClap, 0) == "...x..x....x..x.", (name + ": palma 3-3-2").c_str());
@@ -315,10 +339,9 @@ int main()
             check (line (p, gm::TomHigh, 0) == w.conga, (name + ": conga no tom 1").c_str());
             printGrid (p, name.c_str());
         }
-        check (defaultKickMask (Style::Rockers, Drummer::StyleScott) == defaultKickMask (Style::Rockers), "outros bateristas: bumbo do estilo");
-        Settings sw; sw.drummer = Drummer::Dancehall2K; sw.swing = Swing::Heavy; sw.bars = 1; sw.fill = false;
+        Settings sw; sw.drummer = Drummer::Maquina; sw.style = Style::Dancehall2K; sw.swing = Swing::Heavy; sw.bars = 1; sw.fill = false;
         bool straight = true; for (auto& e : generate (sw).events) straight &= std::abs (e.beat * 4.0 - std::round (e.beat * 4.0)) < 1.0e-6;
-        check (straight, "Dancehall 2K: reto, no grid");
+        check (straight, "Dancehall 2K com a MAQUINA: reto, no grid");
 
         // riddims (parâmetro dhVar) e o DEMBOW 2K, aprovados pelo Mastor em 29/11/2026
         struct Riddim { int v; uint8_t mask; const char *kick, *clap, *rim, *conga, *hat, *open; };
@@ -331,7 +354,7 @@ int main()
         };
         for (auto& w : riddims)
         {
-            Settings s; s.drummer = Drummer::Dancehall2K; s.style = Style::Dancehall2K; s.dhVariant = w.v + 3;
+            Settings s; s.drummer = Drummer::Maquina; s.style = Style::Dancehall2K; s.dhVariant = w.v + 3;
             s.kickMask = dancehallKickMask (s.dhVariant); s.snareMask = dancehallSnareMask (s.dhVariant); s.bars = 2; s.fill = false;
             check (s.kickMask == w.mask, "riddim: bumbo da BATIDA PRINCIPAL");
             const auto p = generate (s);
@@ -345,23 +368,12 @@ int main()
             check (line (p, gm::OpenHat, 0) == w.open, (name + ": hi-hat aberto").c_str());
         }
         {
-            Settings s; s.drummer = Drummer::Dancehall2K; s.style = Style::Dembow; s.kickMask = 0x55; s.snareMask = 0x44; s.bars = 2; s.fill = false;
+            Settings s; s.drummer = Drummer::Maquina; s.style = Style::Dancehall2K; s.dhVariant = 3;
+            s.kickMask = dancehallKickMask (3); s.snareMask = dancehallSnareMask (3); s.bars = 2; s.fill = false;
             const auto p = generate (s);
             check (line (p, gm::Snare, 0) == "...xx.x....xx.x.", "Dembow 2K: caixa do dembow + 2 e 4");
             check (line (p, gm::HandClap, 0) == "....x.......x...", "Dembow 2K: palma no 2 e no 4");
             check (line (p, gm::Kick, 0) == "x...x...x...x...", "Dembow 2K: bumbo 4 no chao");
-        }
-        // estilo DANCEHALL 2K: os 4 padrões aprovados no dia 28 (Diwali, Bounce, Pontuado, Dembow 2K) iguais
-        // aos do baterista DANCEHALL 2K nos estilos antigos, e qualquer baterista toca a palma 3-3-2
-        for (int v = 0; v < 4; ++v)
-        {
-            Settings a; a.drummer = Drummer::Dancehall2K; a.style = (Style) v; a.bars = 2; a.fill = false;
-            a.kickMask = defaultKickMask (a.style, a.drummer); a.snareMask = v == 3 ? 0x44 : defaultSnareMask (a.style);
-            Settings b = a; b.style = Style::Dancehall2K; b.dhVariant = v;
-            b.kickMask = dancehallKickMask (v); b.snareMask = dancehallSnareMask (v);
-            const auto pa = generate (a), pb = generate (b);
-            for (int n : { (int) gm::Kick, (int) gm::Snare, (int) gm::HandClap, (int) gm::SideStick, (int) gm::TomHigh, (int) gm::ClosedHat })
-                check (line (pa, n, 0) == line (pb, n, 0), (std::string ("estilo DANCEHALL 2K / ") + dancehallVariantName (v) + ": igual ao do baterista").c_str());
         }
         for (int d = 0; d < numDrummers; ++d)
         {

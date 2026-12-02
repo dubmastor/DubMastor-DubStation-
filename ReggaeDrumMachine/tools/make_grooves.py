@@ -7,17 +7,18 @@ import json, os
 
 data = json.load(open(os.path.join("tools", "grooves.json"), encoding="utf-8"))["grooves"]
 keys = ["drummer", "song", "artist", "year", "bpm", "approx", "style", "kick", "snare", "backbeat", "hat", "swing",
-        "swingAll", "dyn", "rnd", "fill", "intro", "kit", "bars", "seed", "note"]
+        "swingAll", "dyn", "rnd", "fill", "intro", "kit", "bars", "seed", "note", "variant"]
 for i, g in enumerate(data):
     missing = [k for k in keys if k not in g]
     assert not missing, (i, missing)
-    assert 0 <= g["drummer"] <= 5 and 50 <= g["bpm"] <= 100 and 1 <= g["seed"] <= 9999 and 1 <= g["bars"] <= 4, g["song"]
+    assert 0 <= g["drummer"] <= 4 and 50 <= g["bpm"] <= 100 and 1 <= g["seed"] <= 9999 and 1 <= g["bars"] <= 4, g["song"]
     assert len(g["note"]) <= 34, ("nota longa demais para o visor", g["song"])
-    assert 0 <= g["style"] <= 3 and 0 <= g["hat"] <= 5 and 0 <= g["kick"] <= 255 and 0 <= g["snare"] <= 255, g["song"]
-    if g["drummer"] == 4:
+    assert 0 <= g["variant"] <= (8 if g["style"] == 4 else 1 if g["style"] == 5 else 0), g["song"]
+    assert 0 <= g["style"] <= 5 and 0 <= g["hat"] <= 5 and 0 <= g["kick"] <= 255 and 0 <= g["snare"] <= 255, g["song"]
+    if g["style"] == 5:
         assert g["kit"] == 1, g["song"]
-# ordem: por baterista, mantendo a ordem do arquivo dentro de cada um
-data.sort(key=lambda g: g["drummer"])
+# ordem: a do arquivo. NÃO reordenar: o índice de cada groove é usado pelo banco de riddims (RiddimBank.h) e pelos
+# projetos salvos; groove novo entra sempre no fim do arquivo (desde a 2.4 o drummer é só o baterista sugerido).
 
 # MENU EM DOIS CAMINHOS (Battery 1.4): fase da carreira de cada baterista e família de estilo
 PHASES = [
@@ -25,17 +26,19 @@ PHASES = [
     ["FLYING CYMBAL - BUNNY LEE 1974-76", "SOUL SYNDICATE E ROOTS 1972-78", "BOB MARLEY 1979-83", "PETER TOSH 1983-87"],
     ["UPSETTERS - LEE PERRY 1970-71", "WAILERS NA ISLAND 1973-74", "TUFF GONG 1976-80", "FORA DOS WAILERS 1976"],
     ["ANTES DO ROCKERS 1971-73", "CHANNEL ONE - REVOLUTIONARIES 1976", "SESSOES 1976-78", "BLACK UHURU 1979-81",
-     "TAXI ANOS 80", "CHAKA DEMUS & PLIERS 1992-93"],
-    ["SLENG TENG E JAMMY'S 1985-87", "KING TUBBY - FIREHOUSE 1985", "OUTROS PRODUTORES 1985-89", "DEMBOW 1989-90", "RAGGA E RELICKS"],
-    ["DANCEHALL ANOS 2000"],
+     "TAXI ANOS 80", "CHAKA DEMUS & PLIERS 1992-93", "DIGITAL 1985-89", "DANCEHALL ANOS 2000"],
+    ["DEMBOW 1989-90", "BASES DOS ESTILOS"],
 ]
-FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW"]
+# MRD-12 2.4: o campo drummer é o BATERISTA SUGERIDO; DIGIKAL virou o estilo DIGITAL e DANCEHALL 2K virou estilo
+FAMILIES = ["ONE DROP", "ROCKERS / RUB A DUB", "STEPPERS", "FLYING CYMBAL", "DIGITAL", "DEMBOW", "DANCEHALL 2K"]
 # MRD-12 2.3: o DANCEHALL 2K saiu dos grooves e virou estilo (ESTILO > DANCEHALL 2K, com os riddims)
 
 def phase_of(g):
     d, prod, art, song = g["drummer"], g.get("producer", ""), g["artist"], g["song"]
-    if d == 5:
-        return 0
+    if g["style"] == 5: return 6
+    if g["style"] == 4: return 7
+    if d == 4:
+        return 0 if g["style"] == 3 else 1
     if d == 0:
         return 0 if "Junjo" in prod else 1
     if d == 1:
@@ -61,6 +64,8 @@ def phase_of(g):
     return 2
 
 def family_of(g):
+    if g["style"] == 4: return 6
+    if g["style"] == 5: return 4
     if g["style"] == 3: return 5
     if g["drummer"] == 4: return 4
     if g["hat"] == 4: return 3
@@ -88,6 +93,7 @@ h = ["// Gerado por tools/make_grooves.py a partir de tools/grooves.json — nã
      "    const char* note;   // como é o groove (aparece gravado embaixo do visor)",
     "    const char* phase; int phaseOrder;   // fase da carreira do baterista (menu POR BATERISTA)",
     "    int family;                          // família de estilo (menu POR ESTILO): ver grooveFamilyNames",
+    "    int variant;                         // riddim (DANCEHALL 2K) ou máquina (DIGITAL: 0 MT-40, 1 DMX)",
      "};", "",
      "inline const char* const grooveFamilyNames[] = { " + ", ".join(c(f) for f in FAMILIES) + " };",
      f"inline constexpr int numGrooveFamilies = {len(FAMILIES)};",
@@ -98,7 +104,7 @@ for g in data:
     h.append(f"    {{ {g['drummer']}, {c(g['song'])}, {c(g['artist'])}, {g['year']}, {g['bpm']}, {b(g['approx'])}, "
              f"{g['style']}, {g['kick']}, {g['snare']}, {g['backbeat']}, {g['hat']}, {g['swing']}, {b(g['swingAll'])}, {g['dyn']}, "
              f"{r[0]}, {r[1]}, {r[2]}, {r[3]}, {b(g['fill'])}, {b(g['intro'])}, {g['kit']}, {g['bars']}, {g['seed']}, {c(g['note'])}, "
-             f"{c(g['phase'])}, {g['phaseOrder']}, {g['family']} }},")
+             f"{c(g['phase'])}, {g['phaseOrder']}, {g['family']}, {g['variant']} }},")
 h += ["};", "} // namespace dubdrums", ""]
 open(os.path.join("Source", "GroovePresets.h"), "w", encoding="utf-8").write("\n".join(h))
 
@@ -108,8 +114,8 @@ js = ["// Gerado por ReggaeDrumMachine/tools/make_grooves.py a partir de tools/g
       "window.MDDM_GROOVE_FAMILIES = " + json.dumps(FAMILIES, ensure_ascii=False) + ";", ""]
 open(os.path.join("..", "site", "drums", "grooves.js"), "w", encoding="utf-8").write("\n".join(js))
 # lista para ler: docs/GROOVES.md
-names = ["Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "DIGIKAL", "DANCEHALL 2K"]
-styles = ["Rockers", "One Drop", "Boom Bap", "Dembow"]
+names = ["Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "Máquina"]
+styles = ["Rockers", "One Drop", "Boom Bap", "Dembow", "Dancehall 2K", "Digital"]
 hats = ["colcheias", "semicolcheias", "contratempo", "tercinas", "flying cymbal", "abre no 1"]
 md = ["# Grooves do MRDM-12", "", f"{len(data)} presets de músicas de cada baterista (visor azul do módulo BATERISTA).",
       "Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com \"~\" é estimado.", ""]

@@ -208,7 +208,7 @@ void DubLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, boo
 }
 
 //==============================================================================
-static void pushButtonCap (juce::Graphics& g, juce::Rectangle<float> r, bool on, bool over, const juce::String& text)
+static void pushButtonCap (juce::Graphics& g, juce::Rectangle<float> r, bool on, bool over, const juce::String& text, float maxSize = 12.5f)
 {
     g.setColour (juce::Colours::black.withAlpha (0.4f));
     g.fillRoundedRectangle (r.translated (0, 2.5f), 3.0f);
@@ -236,8 +236,12 @@ static void pushButtonCap (juce::Graphics& g, juce::Rectangle<float> r, bool on,
     g.drawEllipse (lamp, 1.0f);
 
     g.setColour (on ? colours::cream : colours::cream.withAlpha (0.5f));
-    g.setFont (stencil (12.5f, 0.16f));
-    g.drawText (text, cap.withTrimmedLeft (26.0f), juce::Justification::centred);
+    // 2.4: botões mais estreitos (6 estilos em 2 colunas): a letra diminui até caber, sem cortar o nome
+    const auto area = cap.withTrimmedLeft (26.0f).reduced (3.0f, 0.0f);
+    float size = maxSize;
+    while (size > 8.0f && juce::GlyphArrangement::getStringWidth (stencil (size, 0.16f), text) > area.getWidth()) size -= 0.5f;
+    g.setFont (stencil (size, size < 12.5f ? 0.08f : 0.16f));
+    g.drawText (text, area, juce::Justification::centred);
 }
 
 void MidiDragZone::paint (juce::Graphics& g)
@@ -524,16 +528,17 @@ void DubDrumsPanel::renderBackground()
 }
 
 //==============================================================================
-[[maybe_unused]] static const char* kStyleNames[] = { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DANCEHALL 2K" };
+[[maybe_unused]] static const char* kStyleNames[] = { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DANCEHALL 2K", "DIGITAL" };
 static const char* kHatNames[]   = { "COLCHEIAS", "SEMICOLCHEIAS", "CONTRATEMPO", "TERCINAS", "FLYING CYMBAL", "ABRE NO 1" };
 static const char* kDynNames[]   = { "SUAVE", "MEDIA", "FORTE", "ACENTUADA", "CRESCENDO", "RESPIRANDO" };
-static const char* kDrummerNames[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL", "DANCEHALL 2K" };
+static const char* kDrummerNames[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "MAQUINA" };
 // letreiro do ESTILO: o texto passa como num painel de letras de bar
 static const char* kStyleMarquee[] = { "ROCKERS   *   BUMBO NO 1 E NO 3   *   CAIXA NO 2 E NO 4   *   CHANNEL ONE 1976   *   ",
                                        "ONE DROP   *   BUMBO E CAIXA JUNTOS NO 2 E NO 4   *   O 1 FICA VAZIO   *   ",
                                        "BOOM BAP   *   HIP-HOP ANOS 90   *   BUMBO NO 1, E DO 2, E DO 3   *   CAIXA NO 2 E NO 4   *   ",
                                        "DEMBOW   *   STEELY & CLEVIE 1989   *   BUMBO NOS 4 TEMPOS   *   CAIXA BOOM-CH-BOOM-CHICK   *   ",
-                                       "DANCEHALL 2K   *   ANOS 2000   *   PALMA NO 3-3-2   *   CAIXA NO 2 E NO 4   *   " };
+                                       "DANCEHALL 2K   *   ANOS 2000   *   PALMA NO 3-3-2   *   CAIXA NO 2 E NO 4   *   ",
+                                       "DIGITAL   *   SLENG TENG 1985   *   CASIO MT-40 E OBERHEIM DMX   *   CAIXA NO 2 E NO 4   *   " };
 
 // cor de cada compasso na grade (intro + 4 compassos), nas cores do reggae
 static juce::Colour barColour (int bar)
@@ -563,12 +568,20 @@ void ChoiceButtons::paint (juce::Graphics& g)
     g.setColour (juce::Colours::white.withAlpha (0.08f));
     g.drawRoundedRectangle (b.reduced (0.5f), 5.0f, 1.0f);
     const auto mouse = getMouseXYRelative().toFloat();
+    // 2.4: a mesma letra em todos os botões do grupo (a que faz o nome mais comprido caber)
+    float common = 12.5f;
+    if (! compact && ! names.isEmpty())
+    {
+        const float w = cell (0).getWidth() - 26.0f - 6.0f;
+        for (auto& n : names)
+            while (common > 8.0f && juce::GlyphArrangement::getStringWidth (stencil (common, 0.16f), n) > w) common -= 0.5f;
+    }
     for (int i = 0; i < names.size(); ++i)
     {
         auto c = cell (i);
         if (! compact)
         {
-            pushButtonCap (g, c.withTrimmedBottom (2.5f), index() == i, isMouseOver() && c.contains (mouse), names[i]);
+            pushButtonCap (g, c.withTrimmedBottom (2.5f), index() == i, isMouseOver() && c.contains (mouse), names[i], common);
             continue;
         }
         // tampa menor: lâmpada pequena em cima, texto embaixo
@@ -917,7 +930,7 @@ void MidiDragZone::mouseDrag (const juce::MouseEvent&)
 //==============================================================================
 DubDrumsPanel::DubDrumsPanel (DubDrumsProcessor& p)
     : proc (p),
-      styleButtons (*p.apvts.getParameter ("style"), { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DANCEHALL 2K" }, 1),
+      styleButtons (*p.apvts.getParameter ("style"), { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DH 2K", "DIGITAL" }, 2),
       hatButtons (*p.apvts.getParameter ("hatPattern"), { "1/8", "1/16", "CONTRA", "TERCINA", "FLYING", "ABRE 1" }, 2),
       backbeatButtons (*p.apvts.getParameter ("backbeat"), { "CAIXA", "ARO", "AMBOS" }, 3, true),
       kitButtons (*p.apvts.getParameter ("kit"), { "ANOS 70", "DIGITAL" }, 2, true),
@@ -938,12 +951,7 @@ DubDrumsPanel::DubDrumsPanel (DubDrumsProcessor& p)
         addAndMakeVisible (c);
     variation.onClick = [this] { proc.newVariation(); };
     styleButtons.onSelect = [this] (int st) { proc.applyStyleDefaults (st); };   // estilo carrega bumbo e caixa dele
-    addChildComponent (riddimPicker);   // só aparece no estilo DANCEHALL 2K
-    riddimPicker.onStep = [this] (int dir)
-    {
-        const int n = dubdrums::numDancehallVariants;
-        proc.applyRiddim ((choice ("dhRiddim") + dir + n) % n);
-    };
+    // 2.4: o riddim do DANCEHALL 2K e a máquina do DIGITAL são escolhidos pelos PRESETS (visor azul)
 
     setupToggle (fill, "fill", "VIRADA NO FIM");
     setupToggle (intro, "intro", "VIRADA DE INTRO");
@@ -1069,7 +1077,6 @@ void DubDrumsPanel::timerCallback()
         variation.sheen = cyc <= 1.0 ? (float) cyc : -1.0f;
         variation.repaint();
         repaint (styleDisplay.expanded (4));       // letreiro do estilo
-        riddimPicker.setVisible (choice ("style") == (int) dubdrums::Style::Dancehall2K);
         if (seed.animating()) seed.repaint();      // jackpot da semente
     }
     previewButton.pulse = playing ? 0.5f + 0.5f * std::sin ((float) juce::Time::getMillisecondCounterHiRes() * 0.0063f) : 0.0f;
@@ -1125,14 +1132,16 @@ void DubDrumsPanel::paint (juce::Graphics& g)
         const int st = juce::jlimit (0, dubdrums::numStyles - 1, choice ("style"));
         const auto r = styleDisplay.toFloat();
         glowText (g, r, {}, 19.0f);
-        if (st == (int) dubdrums::Style::Dancehall2K)
+        if (st == (int) dubdrums::Style::Dancehall2K || st == (int) dubdrums::Style::Digital)
         {
-            // DANCEHALL 2K: o letreiro para e mostra o riddim (as setas do RiddimPicker trocam)
+            // DANCEHALL 2K / DIGITAL: o letreiro para e mostra o riddim ou a máquina (escolhidos pelos PRESETS)
             const int rd = juce::jlimit (0, dubdrums::numDancehallVariants - 1, choice ("dhRiddim"));
-            const juce::String name (dubdrums::dancehallVariantName (rd));
+            const juce::String name = st == (int) dubdrums::Style::Digital
+                                          ? juce::String (choice ("digVar") == 0 ? "CASIO MT-40" : "OBERHEIM DMX")
+                                          : juce::String (dubdrums::dancehallVariantName (rd));
             const auto font = stencil (name.length() > 10 ? 15.0f : 18.0f, 0.1f);
             g.setFont (font);
-            const auto tr = r.reduced (28.0f, 0.0f);
+            const auto tr = r.reduced (10.0f, 0.0f);
             g.setColour (colours::amber.withAlpha (0.18f));
             for (auto o : { juce::Point<float> (-1, 0), { 1, 0 }, { 0, -1 }, { 0, 1 } })
                 g.drawText (name, tr.translated (o.x, o.y), juce::Justification::centred, false);
@@ -1174,29 +1183,32 @@ void DubDrumsPanel::paint (juce::Graphics& g)
     // ficha do baterista: nome no display e, gravado embaixo, a banda e a assinatura
     {
         static const char* bands[] = { "ROOTS RADICS  -  VOLCANO", "SOUL SYNDICATE  -  AGGROVATORS", "THE WAILERS",
-                                       "SLY & ROBBIE  -  BLACK UHURU", "", "DANCEHALL ANOS 2000  -  DIWALI" };
+                                       "SLY & ROBBIE  -  BLACK UHURU", "SEM TEMPERO" };
         static const char* sigs[]  = { "RETO, ACENTO NO CONTRATEMPO",
                                        "FLYING CYMBAL NO CONTRATEMPO",
                                        "TERCINA QUEBRADA, CAI DO 1",
                                        "ROCKERS: SEMICOLCHEIA E SWISH",
-                                       "", "PALMA 3-3-2" };
-        const bool mt40 = (choice ("seed") % 2) == 1;
-        bands[4] = mt40 ? "MAQUINA: CASIO MT-40  (SEMENTE IMPAR)" : "MAQUINA: OBERHEIM DMX  (SEMENTE PAR)";
-        sigs[4]  = mt40 ? "PRESET ROCK DO SLENG TENG 1985" : "DANCEHALL DIGITAL ANOS 80";
+                                       "O PRESET PURO, RETO" };
         const int d = juce::jlimit (0, dubdrums::numDrummers - 1, choice ("drummer"));
         glowText (g, drummerDisplay.toFloat(), kDrummerNames[d], 17.0f);
         // embaixo do visor GROOVES: como é o groove carregado, ou a banda / assinatura do baterista
         auto info = drumMod.reduced (12, 0).withTop (grooveSelector.getBottom() + 1).withBottom (drumMod.getBottom() - 4).toFloat();
         const int gr = proc.getGroove();
-        const bool showGroove = gr >= 0 && dubdrums::groovePresets[gr].drummer == d && proc.grooveIntact();
+        const bool showGroove = gr >= 0 && dubdrums::groovePresets[gr].style == choice ("style") && proc.grooveIntact();
         g.setColour (showGroove ? colours::ink : colours::inkSoft);
         g.setFont (stencil (9.0f, 0.1f));
        #if DD_GROOVE_MENU_V2
-        // menu em dois caminhos: embaixo do visor fica o caminho escolhido (POR BATERISTA / POR ESTILO)
-        const auto path = grooveSelector.pathText();
-        g.drawFittedText (gr >= 0 && dubdrums::groovePresets[gr].drummer == d && path.isNotEmpty() ? path
-                                     : juce::String (bands[d]) + "  -  " + (choice ("kit") == 1 && d != 4 ? "KIT DIGITAL" : sigs[d]),
-                          info.toNearestInt(), juce::Justification::centred, 1, 0.8f);
+        // 2.4: o preset sugere um baterista; a ficha mostra a sugestão (com ✔ quando é o que está tocando)
+        if (showGroove)
+        {
+            const int sug = juce::jlimit (0, dubdrums::numDrummers - 1, dubdrums::groovePresets[gr].drummer);
+            g.setColour (sug == d ? colours::jamGreen : colours::ink);
+            g.drawFittedText (juce::String ("SUGERIDO: ") + kDrummerNames[sug] + (sug == d ? "  (TOCANDO)" : "  -  TOQUE NA CHAVE"),
+                              info.toNearestInt(), juce::Justification::centred, 1, 0.8f);
+        }
+        else
+            g.drawFittedText (juce::String (bands[d]) + "  -  " + (choice ("kit") == 1 && d != 4 ? "KIT DIGITAL" : sigs[d]),
+                              info.toNearestInt(), juce::Justification::centred, 1, 0.8f);
        #else
         g.drawFittedText (showGroove ? juce::String::fromUTF8 (dubdrums::groovePresets[gr].note)
                                      : juce::String (bands[d]) + "  -  " + (choice ("kit") == 1 && d != 4 ? "KIT DIGITAL" : sigs[d]),
@@ -1468,7 +1480,6 @@ void DubDrumsPanel::resized()
         styleDisplay = a.removeFromTop (34).reduced (2, 0);
         a.removeFromTop (18);
         styleButtons.setBounds (a.removeFromTop (96));
-        riddimPicker.setBounds (styleDisplay);
         a.removeFromTop (18);
         beatGrid.setBounds (a.removeFromTop (62));
         a.removeFromTop (18);
@@ -1735,8 +1746,8 @@ void DrummerSwitch::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWh
 
 void DrummerSwitch::paint (juce::Graphics& g)
 {
-    static const char* first[] = { "STYLE", "SANTA", "CARLTON", "SLY", "DIGI", "DANCE" };
-    static const char* last[]  = { "SCOTT", "DAVIS", "BARRETT", "DUNBAR", "KAL", "HALL 2K" };
+    static const char* first[] = { "STYLE", "SANTA", "CARLTON", "SLY", "MAQUINA" };
+    static const char* last[]  = { "SCOTT", "DAVIS", "BARRETT", "DUNBAR", "" };
     const auto c = centre();
     const float r = radius();
     const int sel = juce::jlimit (0, dubdrums::numDrummers - 1, index());
@@ -2043,6 +2054,23 @@ namespace
         return list;
     }
 
+    // 2.4: os presets de um ESTILO (a alma), na ordem família, ano, música
+    juce::Array<int> groovesOfStyle (int style)
+    {
+        juce::Array<int> list;
+        for (int i = 0; i < dubdrums::numGroovePresets; ++i)
+            if (dubdrums::groovePresets[i].style == style) list.add (i);
+        std::sort (list.begin(), list.end(), [] (int a, int b)
+        {
+            const auto& x = dubdrums::groovePresets[a];
+            const auto& y = dubdrums::groovePresets[b];
+            if (x.family != y.family) return x.family < y.family;
+            if (x.year != y.year) return x.year < y.year;
+            return a < b;
+        });
+        return list;
+    }
+
     juce::String grooveLine2 (const dubdrums::GroovePreset& gp)
     {
         return juce::String::fromUTF8 (gp.artist).toUpperCase() + "  " + juce::String (gp.year) + "  -  "
@@ -2116,10 +2144,8 @@ juce::String GrooveSelector::pathText() const
 
 juce::Array<int> GrooveSelector::activeList() const
 {
-    if (viewMode() == 1) return groovesOfFamily (currentFamily());
-    auto list = groovesOf (drummer());
-    sortGrooves (list, true);
-    return list;
+    // 2.4: as setas percorrem os presets do ESTILO escolhido
+    return groovesOfStyle (juce::jlimit (0, dubdrums::numStyles - 1, (int) proc.apvts.getRawParameterValue ("style")->load()));
 }
 #else
 juce::Array<int> GrooveSelector::activeList() const { return groovesOf (drummer()); }
@@ -2143,7 +2169,7 @@ juce::Rectangle<float> GrooveSelector::lcdRect() const
 
 void GrooveSelector::timerCallback()
 {
-    const juce::String key = juce::String (drummer()) + ":" + juce::String (proc.getGroove()) + ":" + (proc.grooveIntact() ? "1" : "0")
+    const juce::String key = juce::String (drummer()) + ":" + juce::String ((int) proc.apvts.getRawParameterValue ("style")->load()) + ":" + juce::String (proc.getGroove()) + ":" + (proc.grooveIntact() ? "1" : "0")
                             + ":" + proc.apvts.state.getProperty ("grooveView", 0).toString() + ":" + juce::String (proc.getBankEntry()) + ":" + juce::String (riddimbank::creditPhase());
     if (key != shownKey) { shownKey = key; repaint(); if (auto* parent = getParentComponent()) parent->repaint (getBounds().withHeight (getHeight() + 22)); }
 }
@@ -2174,9 +2200,9 @@ void GrooveSelector::paint (juce::Graphics& g)
     const auto r = lcdRect();
     blueLcd (g, r);
     auto t = r.reduced (7.0f, 2.0f);
-    const int d = drummer(), gr = proc.getGroove();
+    const int st = (int) proc.apvts.getRawParameterValue ("style")->load(), gr = proc.getGroove();
     const auto list = activeList();
-    if (const int b = proc.getBankEntry(); b >= 0 && gr == riddimbank::entries[b].groove && dubdrums::groovePresets[gr].drummer == d)
+    if (const int b = proc.getBankEntry(); b >= 0 && gr == riddimbank::entries[b].groove && dubdrums::groovePresets[gr].style == st)
     {   // música do BANCO ÚNICO: o nome dela, o groove que toca e as luzes H B D
         const auto& e = riddimbank::entries[b];
         const auto& gp = dubdrums::groovePresets[gr];
@@ -2189,7 +2215,7 @@ void GrooveSelector::paint (juce::Graphics& g)
                              + "  " + juce::String (e.bpm) + " BPM  " + riddimbank::lights (e), t, juce::Justification::centredLeft, 9.0f, 0.8f);
         blueText (g, "BANCO", r.reduced (7.0f, 3.0f).removeFromTop (14.0f), juce::Justification::topRight, 8.5f, 0.6f);
     }
-    else if (gr >= 0 && dubdrums::groovePresets[gr].drummer == d)
+    else if (gr >= 0 && dubdrums::groovePresets[gr].style == st)
     {
         const auto& gp = dubdrums::groovePresets[gr];
         const bool intact = proc.grooveIntact();
@@ -2203,7 +2229,7 @@ void GrooveSelector::paint (juce::Graphics& g)
     }
     else
     {
-        blueText (g, "GROOVES  -  " + juce::String (list.size()) + " MUSICAS", t.removeFromTop (t.getHeight() * 0.55f),
+        blueText (g, "PRESETS  -  " + juce::String (list.size()) + (list.size() == 1 ? " PADRAO" : " PADROES"), t.removeFromTop (t.getHeight() * 0.55f),
                   juce::Justification::centredLeft, 12.0f);
         blueText (g, "ESCOLHA COM  < >  OU CLIQUE AQUI", t, juce::Justification::centredLeft, 9.0f, 0.75f);
     }
@@ -2227,61 +2253,27 @@ void GrooveSelector::step (int delta)
 #if DD_GROOVE_MENU_V2
 void GrooveSelector::showList()
 {
-    // ORGANIZAR POR: BATERISTA (fase da carreira) ou ESTILO (a família do groove, de todos os bateristas)
-    static const char* names[] = { "STYLE SCOTT", "SANTA DAVIS", "CARLTON BARRETT", "SLY DUNBAR", "DIGIKAL (MAQUINAS)", "DANCEHALL 2K" };
+    // 2.4: PRESETS por ESTILO (a alma); dentro de cada estilo, as famílias. O baterista sugerido vai no nome.
+    static const char* styleNames[] = { "ROCKERS", "ONE DROP", "BOOM BAP", "DEMBOW", "DANCEHALL 2K", "DIGITAL" };
+    static const char* shortDrummer[] = { "SCOTT", "SANTA", "CARLTON", "SLY", "MAQUINA" };
     enum { kByDrummer = 9001, kByStyle = 9002 };
-    const int current = proc.getGroove(), mode = viewMode();
+    const int current = proc.getGroove();
     juce::PopupMenu menu;
-    menu.addSectionHeader ("ORGANIZAR POR");
-    menu.addItem (kByDrummer, "BATERISTA  (fases da carreira)", true, mode == 0);
-    menu.addItem (kByStyle,   "ESTILO DE REGGAE  (todos os bateristas)", true, mode == 1);
-    menu.addSeparator();
-    auto addItems = [current] (juce::PopupMenu& m, const juce::Array<int>& list)
+    menu.addSectionHeader ("PRESETS POR ESTILO  (o baterista sugerido entre colchetes)");
+    for (int st = 0; st < dubdrums::numStyles; ++st)
     {
-        for (int i : list) m.addItem (i + 1, grooveItemText (i), true, i == current);
-    };
-    if (mode == 0)
-    {
-        for (int d = 0; d < dubdrums::numDrummers; ++d)
+        const auto list = groovesOfStyle (st);
+        juce::PopupMenu sub;
+        int fam = -1;
+        for (int i : list)
         {
-            juce::PopupMenu sub;
-            auto list = groovesOf (d);
-            sortGrooves (list, true);
-            bool hasCurrent = false;
-            for (int ph = 0; ph < 8; ++ph)
-            {
-                juce::Array<int> part;
-                for (int i : list) if (dubdrums::groovePresets[i].phaseOrder == ph) part.add (i);
-                if (part.isEmpty()) continue;
-                juce::PopupMenu phase;
-                addItems (phase, part);
-                const bool here = part.contains (current);
-                hasCurrent |= here;
-                sub.addSubMenu (juce::String (dubdrums::groovePresets[part[0]].phase) + "  (" + juce::String (part.size()) + ")", phase, true, nullptr, here);
-            }
-            menu.addSubMenu (juce::String (names[d]) + "  (" + juce::String (list.size()) + ")", sub, true, nullptr, hasCurrent);
+            const auto& gp = dubdrums::groovePresets[i];
+            if (gp.family != fam) { fam = gp.family; sub.addSectionHeader (dubdrums::grooveFamilyNames[fam]); }
+            sub.addItem (i + 1, grooveItemText (i) + "   [" + shortDrummer[juce::jlimit (0, dubdrums::numDrummers - 1, gp.drummer)] + "]",
+                         true, i == current);
         }
-    }
-    else
-    {
-        for (int f = 0; f < dubdrums::numGrooveFamilies; ++f)
-        {
-            const auto list = groovesOfFamily (f);
-            juce::PopupMenu sub;
-            bool hasCurrent = false;
-            for (int d = 0; d < dubdrums::numDrummers; ++d)
-            {
-                juce::Array<int> part;
-                for (int i : list) if (dubdrums::groovePresets[i].drummer == d) part.add (i);
-                if (part.isEmpty()) continue;
-                juce::PopupMenu who;
-                addItems (who, part);
-                const bool here = part.contains (current);
-                hasCurrent |= here;
-                sub.addSubMenu (juce::String (names[d]) + "  (" + juce::String (part.size()) + ")", who, true, nullptr, here);
-            }
-            menu.addSubMenu (juce::String (dubdrums::grooveFamilyNames[f]) + "  (" + juce::String (list.size()) + ")", sub, true, nullptr, hasCurrent);
-        }
+        menu.addSubMenu (juce::String (styleNames[st]) + "  (" + juce::String (list.size()) + ")", sub, ! list.isEmpty(), nullptr,
+                         current >= 0 && dubdrums::groovePresets[current].style == st);
     }
     menu.addSeparator();
     riddimbank::addMenus (menu, proc.getBankEntry());   // BANCO ÚNICO (o mesmo do MRCM-1240, MRBM-69 e MRM-0420)

@@ -1,6 +1,6 @@
 # Grooves do MRDM-12
 
-118 presets de músicas de cada baterista (visor azul do módulo BATERISTA).
+130 presets de músicas de cada baterista (visor azul do módulo BATERISTA).
 Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~" é estimado.
 
 ## Style Scott (22)
@@ -87,7 +87,7 @@ Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~"
 | King Tubbys Meets Rockers Uptown | Augustus Pablo | 1976 | ~72 | One Drop, hi-hat colcheias: one drop - aro - hh 1/8 | banda confirmada | Wikipedia Carlton Barrett / Bass Culture |
 | Young Generation Dub | King Tubby | 1976 | 76 | One Drop, hi-hat tercinas: tercinas, fantasmas e acentos | confirmado | Bonedo (transcrição) |
 
-## Sly Dunbar (27)
+## Sly Dunbar (57)
 
 | Música | Artista | Ano | BPM | Groove | Crédito | Fonte |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -118,35 +118,42 @@ Gerado por `tools/make_grooves.py` a partir de `tools/grooves.json`. BPM com "~"
 | Here I Am Baby | Al Brown & Skin Flesh & Bones | 1973 | ~80 | Rockers, hi-hat flying cymbal: fly cymbal antes do flying | confirmado | RBMA (palestra) / enkismusicrecords |
 | Double Barrel | Dave & Ansel Collins | 1971 | ~92 | Rockers, hi-hat flying cymbal: fly cymbal de 1971 | conflito entre fontes | Sly diz que é dele (RBMA, Wikipedia); o santadavis.com também lista |
 | Hard Drugs | Gregory Isaacs | 1988 | 84 | Rockers, hi-hat colcheias: rockers - aro - hh 1/8 | banda confirmada | MRBM-69 (créditos) |
+| Under Mi Sleng Teng | Wayne Smith | 1985 | 90 | Digital, hi-hat semicolcheias: casio mt-40: preset rock | confirmado | Wikipedia Casio MT-40 / Sleng Teng |
+| Tempo | Anthony Red Rose | 1985 | 88 | Digital, hi-hat semicolcheias: oberheim dx: caixa com aro | confirmado | Wax Poetics / Gleaner |
+| Punaany | Admiral Bailey | 1986 | 94 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | confirmado | John Masouri / jahtari |
+| Duck | Little John | 1985 | 94 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | confirmado | John Masouri (Punany, Duck, Cat's Paw) |
+| Chase Vampire | Wayne Smith | 1986 | 92 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Agony | Pinchers | 1987 | 90 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 / jahtari |
+| Kuff | Frankie Paul | 1987 | 92 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Head To Toe | Frankie Paul | 1987 | 92 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Sara | Frankie Paul | 1987 | 88 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Tonight | King Jammy | 1987 | 88 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Ring The Alarm | Tenor Saw | 1985 | 90 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Boops | Super Cat | 1986 | 90 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 / Apple Music (Riley vs Steely & Clevie) |
+| Mud Up | Super Cat | 1987 | 92 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Peanie Peanie | Shabba Ranks | 1987 | 92 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Rumours | Gregory Isaacs | 1988 | 84 | Digital, hi-hat semicolcheias: oberheim dmx - aro no 2 e 4 | banda confirmada | MRBM-69 / Grammy.com |
+| Crank Angle | King Tubby All Stars | 1985 | ~88 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | riddimsworld |
+| Gun In A Baggy | Little Lenny | 1989 | 96 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Top Ten | Terror Fabulous | 1992 | 92 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Sleng Teng Resurrection | Luciano | 2005 | 96 | Digital, hi-hat semicolcheias: oberheim dmx - caixa no 2 e 4 | banda confirmada | MRBM-69 |
+| Diwali Riddim | Lenky (Steven Marsden) | 2002 | 100 | Dancehall 2K, hi-hat semicolcheias: palma 3-3-2, bumbo 4 no chao | padrão aprovado pelo Mastor (nov/2026) | Greensleeves Rhythm Album #27 / Riddim World |
+| Bounce (padrão) | Dancehall anos 2000 | 2004 | ~100 | Dancehall 2K, hi-hat semicolcheias: bumbo no a do 2, aro no & do 1 | padrão aprovado pelo Mastor (nov/2026) | padrão do MRDM-12 |
+| Digital Pontuado (padrão) | Dancehall anos 2000 | 2006 | ~100 | Dancehall 2K, hi-hat semicolcheias: bumbo inteiro no 3-3-2 | padrão aprovado pelo Mastor (nov/2026) | padrão do MRDM-12 |
+| Dembow 2K (padrão) | Dancehall anos 2000 | 2008 | ~100 | Dancehall 2K, hi-hat semicolcheias: dembow + palma no 2 e no 4 | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | padrão do MRDM-12 |
+| Applause Riddim | Jah Snowcone | 2004 | ~100 | Dancehall 2K, hi-hat semicolcheias: palma insistente no 2 e no 4 | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Electronic Beats: Genre Guide Dancehall; Stereogum |
+| Buzz Riddim | Black Shadow | 2001 | ~100 | Dancehall 2K, hi-hat semicolcheias: one drop rapido, aro no & | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Miami New Times (Troyton Rami) |
+| Coolie Dance Riddim | Scatta Burrell | 2003 | ~100 | Dancehall 2K, hi-hat semicolcheias: bumbo e palma 3-3-2, conga | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Riddim World; Miami New Times |
+| Mad Antz Riddim | Don Corleon | 2002 | ~100 | Dancehall 2K, hi-hat semicolcheias: hi-hat aberto no & | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Riddim World; Sleek Jamaica |
+| Fiesta Riddim | Dave Kelly | 2003 | 94 | Dancehall 2K, hi-hat semicolcheias: bumbo 1, 3 e & do 3, aro | padrão aprovado pelo Mastor (29/11/2026); interpretação do clima do riddim, não transcrição | Riddim World (94 BPM) |
+| Casio MT-40 Rock (base) | MRDM-12 | 1985 | ~90 | Digital, hi-hat semicolcheias: casio mt-40: preset rock | preset de base do estilo (MRD-12 2.4) | padrão do MRDM-12 |
+| Oberheim DMX (base) | MRDM-12 | 1986 | ~90 | Digital, hi-hat semicolcheias: oberheim dmx: caixa com aro | preset de base do estilo (MRD-12 2.4) | padrão do MRDM-12 |
 
-## DIGIKAL (22)
+## Máquina (4)
 
 | Música | Artista | Ano | BPM | Groove | Crédito | Fonte |
 | --- | --- | --- | --- | --- | --- | --- |
-| Under Mi Sleng Teng | Wayne Smith | 1985 | 90 | Rockers, hi-hat semicolcheias: casio mt-40: preset rock | confirmado | Wikipedia Casio MT-40 / Sleng Teng |
-| Tempo | Anthony Red Rose | 1985 | 88 | Rockers, hi-hat semicolcheias: oberheim dx: caixa com aro | confirmado | Wax Poetics / Gleaner |
-| Punaany | Admiral Bailey | 1986 | 94 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | confirmado | John Masouri / jahtari |
-| Duck | Little John | 1985 | 94 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | confirmado | John Masouri (Punany, Duck, Cat's Paw) |
-| Chase Vampire | Wayne Smith | 1986 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Agony | Pinchers | 1987 | 90 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 / jahtari |
-| Kuff | Frankie Paul | 1987 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Head To Toe | Frankie Paul | 1987 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Sara | Frankie Paul | 1987 | 88 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Tonight | King Jammy | 1987 | 88 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Ring The Alarm | Tenor Saw | 1985 | 90 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Boops | Super Cat | 1986 | 90 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 / Apple Music (Riley vs Steely & Clevie) |
-| Mud Up | Super Cat | 1987 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Peanie Peanie | Shabba Ranks | 1987 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Rumours | Gregory Isaacs | 1988 | 84 | Rockers, hi-hat semicolcheias: rockers - aro - hh 1/16 | banda confirmada | MRBM-69 / Grammy.com |
-| Crank Angle | King Tubby All Stars | 1985 | ~88 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | riddimsworld |
-| Gun In A Baggy | Little Lenny | 1989 | 96 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
 | Poco Man Jam | Gregory Peck | 1989 | 96 | Dembow, hi-hat semicolcheias: pocomania: a base do dembow | confirmado | Berklee / Medium (citação de Clevie) |
 | Fish Market | Steely & Clevie | 1989 | 98 | Dembow, hi-hat semicolcheias: dembow: boom-ch-boom-chick | confirmado | Berklee / OkayPlayer |
 | Dem Bow | Shabba Ranks | 1990 | 96 | Dembow, hi-hat semicolcheias: dembow de bobby digital | confirmado | Wikipedia Dem Bow / Berklee |
-| Top Ten | Terror Fabulous | 1992 | 92 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-| Sleng Teng Resurrection | Luciano | 2005 | 96 | Rockers, hi-hat semicolcheias: rockers - caixa - hh 1/16 | banda confirmada | MRBM-69 |
-
-## DANCEHALL 2K (0)
-
-| Música | Artista | Ano | BPM | Groove | Crédito | Fonte |
-| --- | --- | --- | --- | --- | --- | --- |
+| Boom Bap (base) | MRDM-12 | 1992 | ~90 | Boom Bap, hi-hat colcheias: boom bap reto, caixa no 2 e 4 | preset de base do estilo (MRD-12 2.4) | padrão do MRDM-12 |

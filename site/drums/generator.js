@@ -6,11 +6,11 @@
 
   const gm = { Kick: 36, SideStick: 37, Snare: 38, HandClap: 39, ClosedHat: 42, PedalHat: 44, OpenHat: 46,
                TomLow: 43, TomMid: 47, TomHigh: 50, Crash: 49 };
-  const Style = { Rockers: 0, OneDrop: 1, BoomBap: 2, Dembow: 3, Dancehall2K: 4 };
+  const Style = { Rockers: 0, OneDrop: 1, BoomBap: 2, Dembow: 3, Dancehall2K: 4, Digital: 5 };
   const Hat = { Eighths: 0, Sixteenths: 1, Offbeat: 2, Triplets: 3, FlyingCymbal: 4, OpenOnOne: 5 };
   const Swing = { Straight: 0, Light: 1, Medium: 2, Heavy: 3, Shuffle: 4 };
   const Dyn = { Soft: 0, Medium: 1, Loud: 2, Accented: 3, Crescendo: 4, Breathing: 5 };
-  const Drummer = { StyleScott: 0, SantaDavis: 1, CarltonBarrett: 2, SlyDunbar: 3, Digikal: 4, Dancehall2K: 5 };
+  const Drummer = { StyleScott: 0, SantaDavis: 1, CarltonBarrett: 2, SlyDunbar: 3, Maquina: 4 };   // 2.4: 4 era DIGIKAL, 5 DANCEHALL 2K
   const Backbeat = { Snare: 0, Rim: 1, Both: 2 };
   const kStep = 0.25, kStepsPerBar = 16;
 
@@ -68,7 +68,7 @@
   const stepPos = (bar, step) => barStart(bar) + step * kStep;
   const maskHas = (mask, e8) => ((mask >> e8) & 1) === 1;
   const isHat = (n) => n === gm.ClosedHat || n === gm.OpenHat || n === gm.PedalHat;
-  const isMT40 = (s) => (s.seed % 2) === 1;
+  const isMT40 = (s) => s.style === Style.Digital && (s.digVariant | 0) === 0;
 
   function swingRatio(sw) {
     switch (sw) { case Swing.Light: return 0.54; case Swing.Medium: return 0.58; case Swing.Heavy: return 0.62; default: return 0.5; }
@@ -95,8 +95,7 @@
       case Drummer.SantaDavis:     return { swingDelta:  0.02, late: [0.000,  0.006,  0.000, 0.004], hatOrnaments: 1.7, hatOrnamentBase: 0.06, openHat: 0.05, ghosts: 1.4 };
       case Drummer.CarltonBarrett: return { swingDelta:  0.04, late: [0.006,  0.018,  0.006, 0.010], hatOrnaments: 0.6, hatOrnamentBase: 0.00, openHat: 0.00, ghosts: 1.2 };
       case Drummer.SlyDunbar:      return { swingDelta:  0.00, late: [-0.003, -0.005, -0.002, -0.003], hatOrnaments: 1.3, hatOrnamentBase: 0.05, openHat: 0.08, ghosts: 0.9 };
-      case Drummer.Digikal:        return { swingDelta:  0.00, late: [0, 0, 0, 0], hatOrnaments: 0.0, hatOrnamentBase: 0.00, openHat: 0.00, ghosts: 0.0 };
-      case Drummer.Dancehall2K:    return { swingDelta:  0.00, late: [0, 0, 0, 0], hatOrnaments: 0.0, hatOrnamentBase: 0.00, openHat: 0.00, ghosts: 0.0 };
+      case Drummer.Maquina:        return { swingDelta:  0.00, late: [0, 0, 0, 0], hatOrnaments: 0.0, hatOrnamentBase: 0.00, openHat: 0.00, ghosts: 0.0 };
     }
     return { swingDelta: 0, late: [0, 0, 0, 0], hatOrnaments: 1, hatOrnamentBase: 0, openHat: 0, ghosts: 1 };
   }
@@ -122,7 +121,7 @@
           b.add(stepPos(bar, e8 * 2), gm.Kick, onBeat ? (e8 === 0 ? 114 : 110) : 100);
         }
       const busy = s.drummer === Drummer.CarltonBarrett ? 0.5 : s.drummer === Drummer.StyleScott ? 0.7
-                 : (s.drummer === Drummer.Digikal || s.drummer === Drummer.Dancehall2K) ? 0.0 : 1.0;
+                 : (s.drummer === Drummer.Maquina || s.style === Style.Digital) ? 0.0 : 1.0;
       const pickup = (st, p, vel) => {
         if (st % 2 === 0 && maskHas(s.kickMask, st / 2)) return;
         if (rng.chance(p * busy)) b.add(stepPos(bar, st), gm.Kick, vel);
@@ -133,28 +132,19 @@
         case Style.BoomBap: for (const st of [7, 10, 15]) pickup(st, r * 0.30, 88); break;
         case Style.Dembow: break;   // dembow: o bumbo é só o quatro no chão
       }
-      // DANCEHALL 2K: as semicolcheias do padrão de cada estilo (igual ao C++)
-      if (s.drummer === Drummer.Dancehall2K) {
-        const dh = (st, p, vel) => { if (!b.has(stepPos(bar, st), gm.Kick) && rng.chance(p)) b.add(stepPos(bar, st), gm.Kick, vel); };
-        switch (s.style) {
-          case Style.Rockers: dh(15, r * 0.30, 92); break;
-          case Style.OneDrop: dh(7, 1.0, 100); dh(15, r * 0.25, 88); break;
-          case Style.BoomBap: dh(3, 1.0, 104); dh(11, 1.0, 104); break;
-          case Style.Dembow: break;
-        }
-        continue;
-      }
-      if (s.style === Style.BoomBap || s.style === Style.Dembow) continue;
       const extra = (st, p, vel) => {
         if (st % 2 === 0 && maskHas(s.kickMask, st / 2)) return;
         if (!b.has(stepPos(bar, st), gm.Kick) && rng.chance(p)) b.add(stepPos(bar, st), gm.Kick, vel);
       };
+      // estilo DIGITAL (a alma): o bumbo de cada máquina
+      if (s.style === Style.Digital) { if (isMT40(s)) extra(6, 1.0, 104); else extra(7, 0.5 + r * 0.4, 100); }
+      if (s.style === Style.BoomBap || s.style === Style.Dembow) continue;
       switch (s.drummer) {
         case Drummer.SlyDunbar: extra(7, 0.30 + r * 0.40, 86); extra(15, 0.10 + r * 0.25, 78); break;
         case Drummer.SantaDavis: extra(11, 0.15 + r * 0.30, 80); break;
         case Drummer.StyleScott: extra(14, 0.08 + r * 0.20, 82); break;
         case Drummer.CarltonBarrett: break;
-        case Drummer.Digikal: if (isMT40(s)) extra(6, 1.0, 104); else extra(7, 0.5 + r * 0.4, 100); break;
+        case Drummer.Maquina: break;   // sem tempero
       }
     }
   }
@@ -176,7 +166,7 @@
       const lastBar = bar === s.bars - 1;
       for (const st of backbeats) {
         if (!s.strict && lastBar && s.bars > 1 && backbeats.length && st === backbeats[backbeats.length - 1]
-            && s.drummer !== Drummer.Digikal && s.drummer !== Drummer.Dancehall2K && rng.chance(r * 0.5)) {
+            && s.drummer !== Drummer.Maquina && s.style !== Style.Digital && rng.chance(r * 0.5)) {
           b.add(stepPos(bar, st) - 0.03, gm.Snare, 60);
           b.add(stepPos(bar, st), gm.Snare, 114);
         } else addBackbeat(b, stepPos(bar, st), s.backbeat, 110);
@@ -184,22 +174,15 @@
       // DEMBOW (Steely & Clevie): caixa no "a" do 1 e no "e" do 2, repetida no 3 e no 4, com rufos
       if (s.style === Style.Dembow) {
         for (const st of [3, 6, 11, 14]) addBackbeat(b, stepPos(bar, st), s.backbeat, (st === 3 || st === 11) ? 104 : 96);
-        // DANCEHALL 2K no DEMBOW ("DEMBOW 2K"): a palma marca o 2 e o 4 por cima da figura do dembow
-        if (s.drummer === Drummer.Dancehall2K) for (const st of [4, 12]) b.add(stepPos(bar, st), gm.HandClap, 108, 0.0625);
         if (s.strict) continue;
         if ((lastBar && s.bars > 1) || rng.chance(0.20 + r * 0.40))
           for (const st of [12, 13, 15])
             if (!b.has(stepPos(bar, st), gm.Snare)) b.add(stepPos(bar, st), gm.Snare, trunc(rng.range(64, 84)));
         continue;
       }
-      // DANCEHALL 2K: palma no 3-3-2 (fica até no modo "de livro"); no BOUNCE o aro no "&" do 1 e do 3
-      if (s.drummer === Drummer.Dancehall2K) {
-        for (const st of [3, 6, 11, 14]) b.add(stepPos(bar, st), gm.HandClap, (st === 3 || st === 11) ? 104 : 96, 0.0625);
-        if (s.style === Style.OneDrop) for (const st of [2, 10]) b.add(stepPos(bar, st), gm.SideStick, 84, 0.0625);
-        if (s.strict) continue;
-        if (!lastBar && rng.chance(r * 0.35)) b.add(stepPos(bar, 15), gm.HandClap, trunc(rng.range(52, 70)), 0.0625);
-        continue;
-      }
+      // estilo DIGITAL (a alma): na DMX a caixa vem dobrada com o aro
+      if (s.style === Style.Digital && !isMT40(s))
+        for (const st of backbeats) if (!b.has(stepPos(bar, st), gm.SideStick)) b.add(stepPos(bar, st), gm.SideStick, 96);
       if (s.strict) continue;   // reggae de livro: só a batida principal
       const ghost = feelOf(s.drummer).ghosts;
       for (const st of [3, 6, 7, 11, 14, 15]) {
@@ -210,7 +193,7 @@
       if (s.style === Style.BoomBap)
         for (const st of [7, 9, 15])
           if (rng.chance(0.15 + r * 0.35)) b.add(stepPos(bar, st), gm.Snare, trunc(rng.range(34, 52)));
-      if (s.style === Style.BoomBap || (s.machine && s.drummer !== Drummer.Digikal)) continue;
+      if (s.style === Style.BoomBap || (s.machine && s.style !== Style.Digital)) continue;
       switch (s.drummer) {
         case Drummer.CarltonBarrett:
           for (const st of backbeats)
@@ -222,9 +205,7 @@
         case Drummer.StyleScott:
           if (!lastBar && rng.chance(0.10 + r * 0.25)) b.add(stepPos(bar, 15), gm.Snare, 84);
           break;
-        case Drummer.Digikal:
-          if (!isMT40(s)) for (const st of backbeats) if (!b.has(stepPos(bar, st), gm.SideStick)) b.add(stepPos(bar, st), gm.SideStick, 96);
-          break;
+        case Drummer.Maquina: break;   // sem tempero
         case Drummer.SlyDunbar:
           if (backbeats.length && rng.chance(0.15 + r * 0.35)) {
             const at = stepPos(bar, backbeats[0]);
@@ -238,15 +219,27 @@
   }
 
   // ---------------------------------------------------------------- HI-HAT
-  function hatSignature(b, bar, rng, r) {
+  function hatSignature(b, bar, rng, r, presetHats = false) {
     const s = b.s, t0 = barStart(bar);
     const removeHats = (from, to) => b.removeRange(t0 + from, t0 + to, [gm.ClosedHat, gm.OpenHat, gm.PedalHat]);
     const hatAt = (beat) => b.ev.some((e) => isHat(e.note) && nearly(e.beat, t0 + beat));
     const inBar = (e) => e.beat >= t0 && e.beat < t0 + 4.0;
 
+    // estilo DIGITAL (a alma): o hi-hat de cada máquina; o baterista enfeita por cima
+    if (s.style === Style.Digital && !presetHats) {
+      removeHats(0.0, 4.0);
+      if (isMT40(s)) { for (let e8 = 0; e8 < 8; ++e8) b.add(t0 + e8 * 0.5, gm.ClosedHat, 90); }
+      else {
+        for (let st = 0; st < kStepsPerBar; ++st) {
+          if (st === 14 && rng.chance(0.6 + r * 0.3)) { b.add(t0 + st * kStep, gm.OpenHat, 100, 0.22); ++st; continue; }
+          b.add(t0 + st * kStep, gm.ClosedHat, st % 4 === 2 ? 104 : (st % 4 === 0 ? 80 : 60));
+        }
+      }
+      presetHats = true;
+    }
     // figuras de hi-hat que já são a assinatura de quem as criou: nada por cima
-    if (s.hatPattern === Hat.FlyingCymbal || s.hatPattern === Hat.OpenOnOne) return;
-    if (s.hatPattern === Hat.Triplets) {
+    if (!presetHats && (s.hatPattern === Hat.FlyingCymbal || s.hatPattern === Hat.OpenOnOne)) return;
+    if (!presetHats && s.hatPattern === Hat.Triplets) {
       if (s.drummer === Drummer.CarltonBarrett)
         for (const e of b.ev)
           if (isHat(e.note) && inBar(e) && nearly(e.beat - Math.floor(e.beat), 2.0 / 3.0)) e.velocity = Math.min(127, e.velocity + 18);
@@ -277,31 +270,7 @@
         }
         break;
       }
-      case Drummer.Digikal: {
-        removeHats(0.0, 4.0);
-        if (isMT40(s)) { for (let e8 = 0; e8 < 8; ++e8) b.add(t0 + e8 * 0.5, gm.ClosedHat, 90); }
-        else {
-          for (let st = 0; st < kStepsPerBar; ++st) {
-            if (st === 14 && rng.chance(0.6 + r * 0.3)) { b.add(t0 + st * kStep, gm.OpenHat, 100, 0.22); ++st; continue; }
-            b.add(t0 + st * kStep, gm.ClosedHat, st % 4 === 2 ? 104 : (st % 4 === 0 ? 80 : 60));
-          }
-        }
-        break;
-      }
-      case Drummer.Dancehall2K: {
-        removeHats(0.0, 4.0);
-        const lastBar = bar === s.bars - 1;
-        for (let st = 0; st < kStepsPerBar; ++st) {
-          if (s.style === Style.OneDrop && st % 4 !== 2) continue;
-          if (s.style === Style.BoomBap && st % 4 === 1) continue;
-          const vel = st % 4 === 2 ? 100 : (st % 4 === 0 ? 72 : 52);
-          if (st === 14 && s.style !== Style.OneDrop && (lastBar || rng.chance(r * 0.4))) {
-            b.add(t0 + st * kStep, gm.OpenHat, 98, 0.22); ++st; continue;
-          }
-          b.add(t0 + st * kStep, gm.ClosedHat, vel, 0.0625);
-        }
-        break;
-      }
+      case Drummer.Maquina: break;   // sem tempero
       case Drummer.SlyDunbar: {
         for (const e of b.ev) {
           if (!isHat(e.note) || !inBar(e)) continue;
@@ -325,7 +294,7 @@
           if (!isHat(e.note) || !inBar(e)) return true;
           const frac = e.beat - Math.floor(e.beat);
           const sixteenth = nearly(frac, 0.25) || nearly(frac, 0.75);
-          return !(sixteenth && s.hatPattern !== Hat.Sixteenths && rng.chance(0.7));
+          return !(sixteenth && !presetHats && s.hatPattern !== Hat.Sixteenths && rng.chance(0.7));
         });
         for (const beat of [0.5, 1.5, 2.5, 3.5]) if (!hatAt(beat)) b.add(t0 + beat, gm.ClosedHat, 104);
         if (rng.chance(0.30 + r * 0.30)) { removeHats(3.5, 3.76); b.add(t0 + 3.5, gm.OpenHat, 106, 0.14); }
@@ -427,21 +396,23 @@
       [H(2.5, gm.Snare, 70), H(2.75, gm.Snare, 78), H(3.0, gm.SideStick, 104), H(3.25, gm.Snare, 88),
        H(3.5, gm.Snare, 96), H(3.625, gm.Snare, 70), H(3.75, gm.TomLow, 114)],
       [H(3.0, gm.Snare, 100), H(3.125, gm.Snare, 76), H(3.5, gm.TomMid, 104), H(3.625, gm.TomMid, 80), H(3.75, gm.TomLow, 114)]],
-    [Drummer.Dancehall2K]: [
+    dancehall: [
       [H(3.0, gm.HandClap, 92), H(3.25, gm.HandClap, 98), H(3.5, gm.HandClap, 106), H(3.75, gm.HandClap, 114)],
       [H(3.0, gm.Snare, 84), H(3.25, gm.Snare, 94), H(3.5, gm.Snare, 104), H(3.75, gm.Snare, 116)],
       [H(2.75, gm.HandClap, 100), H(3.25, gm.HandClap, 104), H(3.5, gm.Snare, 108), H(3.75, gm.Snare, 116)]],
-    [Drummer.Digikal]: [
+    digikal: [
       [H(3.0, gm.Snare, 100), H(3.25, gm.Snare, 100), H(3.5, gm.Snare, 100), H(3.75, gm.Snare, 100)],
       [H(3.0, gm.Kick, 100), H(3.25, gm.Kick, 100), H(3.5, gm.Kick, 100), H(3.75, gm.Kick, 100)],
       [H(3.0, gm.TomHigh, 110), H(3.25, gm.TomHigh, 100), H(3.5, gm.TomMid, 110), H(3.75, gm.TomLow, 118)]],
   };
 
   function placeFill(b, bar, rng, r) {
-    const all = FILLS[b.s.drummer] || FILLS[Drummer.CarltonBarrett];
+    const all = b.s.drummer === Drummer.Maquina ? (b.s.style === Style.Dancehall2K ? FILLS.dancehall : FILLS.digikal)
+              : (FILLS[b.s.drummer] || FILLS[Drummer.CarltonBarrett]);
     let f = all[rng.pick(all.length)].slice();
-    if (b.s.drummer === Drummer.Digikal) f = (isMT40(b.s) ? all[rng.pick(2)] : all[2]).slice();
-    if (b.s.drummer !== Drummer.Digikal && rng.chance(0.20 + r * 0.5)) f.unshift(H(2.5, gm.Snare, 66));
+    const machineFill = b.s.drummer === Drummer.Maquina && b.s.style !== Style.Dancehall2K;
+    if (machineFill) f = (isMT40(b.s) ? all[rng.pick(2)] : all[2]).slice();
+    if (b.s.drummer !== Drummer.Maquina && rng.chance(0.20 + r * 0.5)) f.unshift(H(2.5, gm.Snare, 66));
     let first = 4.0;
     for (const h of f) first = Math.min(first, h.beat);
     const from = barStart(bar) + Math.floor(first * 4.0 - 1.0e-6) / 4.0;
@@ -449,7 +420,7 @@
     b.fills.push([from, barStart(bar + 1)]);
     for (let i = 0; i < f.length; ++i) {
       const h = f[i];
-      if (b.s.drummer === Drummer.Digikal) { b.add(barStart(bar) + h.beat, h.note, h.vel); continue; }
+      if (b.s.drummer === Drummer.Maquina) { b.add(barStart(bar) + h.beat, h.note, h.vel); continue; }
       if (i > 0 && i + 1 < f.length && rng.chance(r * 0.12)) continue;
       b.add(barStart(bar) + h.beat, h.note, h.vel + trunc(rng.range(-6, 6)));
     }
@@ -460,7 +431,7 @@
     const s = b.s, r = s.randPerc;
     for (let bar = 0; bar < s.bars; ++bar) {
       const fillBar = s.fill && bar === s.bars - 1;
-      if (!fillBar && s.drummer !== Drummer.Digikal && s.drummer !== Drummer.Dancehall2K && rng.chance(r * 0.30)) {
+      if (!fillBar && s.drummer !== Drummer.Maquina && s.style !== Style.Digital && rng.chance(r * 0.30)) {
         b.add(stepPos(bar, 6), gm.TomHigh, trunc(rng.range(70, 90)));
         if (rng.chance(0.5)) b.add(stepPos(bar, 7), gm.TomMid, trunc(rng.range(70, 90)));
       }
@@ -468,10 +439,6 @@
     if (s.drummer === Drummer.SlyDunbar && !s.machine)
       for (let bar = 0; bar < s.bars; ++bar)
         if (!(s.fill && bar === s.bars - 1) && rng.chance(0.10 + r * 0.35)) b.add(stepPos(bar, 15), gm.TomHigh, trunc(rng.range(96, 112)));
-    // DANCEHALL 2K / DIWALI: a conga do Lenky no tom 1
-    if (s.drummer === Drummer.Dancehall2K && s.style === Style.Rockers)
-      for (let bar = 0; bar < s.bars; ++bar)
-        for (const st of [2, 7, 10, 15]) b.add(stepPos(bar, st), gm.TomHigh, st === 2 || st === 10 ? 82 : 72, 0.0625);
     if (s.fill) placeFill(b, s.bars - 1, rng, r);
     if (s.fill || s.intro) b.add(0.0, gm.Crash, 104, 1.0);
   }
@@ -578,15 +545,16 @@
     const s = Object.assign({}, defaults(), input);
     s.bars = clamp(s.bars, 1, 4);
     s.randKick = f32(s.randKick); s.randSnare = f32(s.randSnare); s.randHat = f32(s.randHat); s.randPerc = f32(s.randPerc);
-    if (s.drummer === Drummer.Digikal) { s.machine = true; s.swing = Swing.Straight; }
-    if (s.drummer === Drummer.Dancehall2K) s.swing = Swing.Straight;
+    if (s.style === Style.Digital) { s.machine = true; s.swing = Swing.Straight; }   // estilo DIGITAL: tempo de máquina
+    if (s.drummer === Drummer.Maquina) s.swing = Swing.Straight;                     // MÁQUINA: sem tempero, no grid
     const b = new Builder(s);
     const seed = s.seed >>> 0;
     const mk = (k) => new Rng((Math.imul(seed, 7919) + k) >>> 0);
     const kickRng = mk(1), snareRng = mk(2), hatRng = mk(3), percRng = mk(4), humanRng = mk(5), introRng = mk(6);
     if (s.style === Style.Dancehall2K) {
       buildDancehallStyle(b, snareRng);
-      if (s.drummer === Drummer.Dancehall2K) buildDancehallHats(b); else buildHats(b, hatRng);
+      buildDancehallHats(b);   // o hi-hat do riddim é a alma; o baterista enfeita por cima
+      for (let bar = 0; bar < s.bars; ++bar) hatSignature(b, bar, hatRng, s.randHat, true);
     } else { buildKick(b, kickRng); buildSnare(b, snareRng); buildHats(b, hatRng); }
     buildPerc(b, percRng);
 
@@ -634,20 +602,17 @@
   }
 
   function defaultKickMask(st) { return st === Style.OneDrop ? 0x44 : st === Style.BoomBap ? 0x29 : (st === Style.Dembow || st === Style.Dancehall2K) ? 0x55 : 0x11; }
-  // DANCEHALL 2K tem o bumbo dele em cada estilo (igual ao C++ defaultKickMask (Style, Drummer))
-  function defaultKickMaskFor(st, d) {
-    if (d !== Drummer.Dancehall2K) return defaultKickMask(st);
-    return st === Style.OneDrop ? 0x44 : st === Style.BoomBap ? 0x99 : 0x55;
-  }
+  // 2.4: o baterista não muda mais o bumbo (é só o tempero); fica para as páginas antigas
+  function defaultKickMaskFor(st) { return defaultKickMask(st); }
   function defaultSnareMask(st) { return st === Style.Dembow ? 0 : 0x44; }
   function defaults() {
     return { style: Style.Rockers, kickMask: 0x11, snareMask: 0x44, bars: 4, hatPattern: Hat.Eighths, swing: Swing.Straight,
              swingAll: true, dynamics: Dyn.Medium, randKick: 0.15, randSnare: 0.25, randHat: 0.30, randPerc: 0.20,
-             drummer: Drummer.CarltonBarrett, backbeat: Backbeat.Snare, machine: false, fill: false, intro: false, seed: 1, dhVariant: 0 };
+             drummer: Drummer.CarltonBarrett, backbeat: Backbeat.Snare, machine: false, fill: false, intro: false, seed: 1, dhVariant: 0, digVariant: 0 };
   }
 
   const api = { gm, Style, Hat, Swing, Dyn, Drummer, Backbeat, generate, defaults, defaultKickMask, defaultKickMaskFor, defaultSnareMask, isMT40, Rng,
                 dancehallVariantName, dancehallKickMask, dancehallSnareMask, numDancehallVariants: DH_VARIANTS.length,
-                numStyles: 5 };
+                numStyles: 6, numDrummers: 5 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MDDM = api;
 })(typeof window !== 'undefined' ? window : globalThis);

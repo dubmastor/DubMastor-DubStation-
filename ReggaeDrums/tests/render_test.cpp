@@ -128,41 +128,79 @@ int main (int argc, char** argv)
         auto check = [&] (bool ok, const char* what) { if (! ok) { std::printf ("FALHOU: %s\n", what); ++bad; } };
         auto find = [] (const char* song) { for (int i = 0; i < dubdrums::numGroovePresets; ++i) if (juce::String (dubdrums::groovePresets[i].song) == song) return i; return -1; };
 
-        // 1) POR BATERISTA: Carlton Barrett começa nos Upsetters (1970) e anda fase por fase
-        d.apvts.state.setProperty ("grooveView", 0, nullptr);
-        set (d.apvts, "drummer", 2.0f);
-        sel.step (1);
-        const auto& first = dubdrums::groovePresets[d.getGroove()];
-        std::printf ("por baterista: %s / %s / %s\n", first.song, first.phase, sel.pathText().toRawUTF8());
-        check (first.drummer == 2 && first.phaseOrder == 0 && first.year == 1970, "por baterista: comeca na primeira fase");
-        check (sel.pathText().contains ("UPSETTERS"), "caminho mostra a fase");
-        int lastPhase = 0, count = 1;
-        for (int k = 1; k < 26; ++k)
+        // 2.4: ESTILO > PRESET > BATERISTA. As setas percorrem os presets do estilo escolhido.
+        auto styleOf = [&] { return (int) d.apvts.getRawParameterValue ("style")->load(); };
+        for (int st = 0; st < dubdrums::numStyles; ++st)
         {
+            set (d.apvts, "style", (float) st);
+            int count = 0;
+            for (int i = 0; i < dubdrums::numGroovePresets; ++i) count += dubdrums::groovePresets[i].style == st;
             sel.step (1);
-            const auto& gp = dubdrums::groovePresets[d.getGroove()];
-            check (gp.drummer == 2 && gp.phaseOrder >= lastPhase, "por baterista: so o Carlton, fase em ordem");
-            lastPhase = gp.phaseOrder; ++count;
+            const int first = d.getGroove();
+            bool sameStyle = true, drummerFollows = true;
+            for (int k = 0; k < count; ++k)
+            {
+                const auto& gp = dubdrums::groovePresets[d.getGroove()];
+                sameStyle &= gp.style == st && styleOf() == st;
+                drummerFollows &= (int) d.apvts.getRawParameterValue ("drummer")->load() == gp.drummer;   // carrega o sugerido
+                sel.step (1);
+            }
+            std::printf ("estilo %s: %d presets\n", dubdrums::styleName ((dubdrums::Style) st), count);
+            check (count > 0, "todo estilo tem preset");
+            check (sameStyle, "as setas ficam no estilo");
+            check (drummerFollows, "o preset carrega o baterista sugerido");
+            check (d.getGroove() == first, "volta ao primeiro");
         }
-        sel.step (1);
-        check (d.getGroove() == find (first.song) && count == 26, "por baterista: 26 musicas e volta ao comeco");
-
-        // 2) POR ESTILO: FLYING CYMBAL passa pelo Santa Davis e pelo Sly Dunbar, a chave do baterista acompanha
+        // DANCEHALL 2K: 9 riddims; DIGITAL: MT-40 e DMX
+        {
+            int dh = 0, mt = 0, dmx = 0;
+            for (int i = 0; i < dubdrums::numGroovePresets; ++i)
+            {
+                const auto& gp = dubdrums::groovePresets[i];
+                dh  += gp.style == 4;
+                mt  += gp.style == 5 && gp.variant == 0;
+                dmx += gp.style == 5 && gp.variant == 1;
+            }
+            check (dh == 9 && mt > 0 && dmx > 0, "presets do DANCEHALL 2K e do DIGITAL");
+        }
+        // trocar o baterista é só o tempero: o preset continua carregado
+        d.loadGroove (find ("Diwali Riddim"));
+        check ((int) d.apvts.getRawParameterValue ("dhRiddim")->load() == 0 && styleOf() == 4, "Diwali carrega o estilo e o riddim");
+        for (int dr = 0; dr < dubdrums::numDrummers; ++dr)
+        {
+            set (d.apvts, "drummer", (float) dr);
+            check (d.grooveIntact(), "trocar o baterista mantem o preset");
+        }
+        d.loadGroove (find ("Oberheim DMX (base)"));
+        check ((int) d.apvts.getRawParameterValue ("digVar")->load() == 1 && styleOf() == 5, "DMX carrega o estilo DIGITAL e a maquina");
         d.apvts.state.setProperty ("grooveView", 1, nullptr);
-        d.loadGroove (find ("None Shall Escape the Judgement"));
-        check (sel.pathText() == "POR ESTILO  -  FLYING CYMBAL", "caminho por estilo");
-        bool sawSly = false, drummerFollows = true;
-        for (int k = 0; k < 9; ++k)
+
+        // projeto antigo (antes da 2.4): o baterista DIGIKAL vira o estilo DIGITAL e o DANCEHALL 2K vira o estilo
+        auto oldProject = [&] (int drummer, int style, int seed)
         {
-            sel.step (1);
-            const auto& gp = dubdrums::groovePresets[d.getGroove()];
-            check (gp.family == 3, "por estilo: so flying cymbal");
-            sawSly |= gp.drummer == 3;
-            drummerFollows &= (int) d.apvts.getRawParameterValue ("drummer")->load() == gp.drummer;
-        }
-        check (sawSly, "por estilo: inclui o Sly Dunbar");
-        check (drummerFollows, "por estilo: a chave do baterista acompanha a musica");
-        check (d.getGroove() == find ("None Shall Escape the Judgement"), "por estilo: 9 musicas e volta");
+            juce::MemoryBlock mb;
+            d.getStateInformation (mb);
+            auto xml = juce::AudioProcessor::getXmlFromBinary (mb.getData(), (int) mb.getSize());
+            xml->removeAttribute ("org24");
+            for (auto* c : xml->getChildIterator())
+            {
+                const auto id = c->getStringAttribute ("id");
+                if (id == "drummer") c->setAttribute ("value", drummer);
+                if (id == "style")   c->setAttribute ("value", style);
+                if (id == "seed")    c->setAttribute ("value", seed);
+                if (id == "dhRiddim" || id == "digVar") c->setAttribute ("value", 0);
+            }
+            juce::MemoryBlock out;
+            juce::AudioProcessor::copyXmlToBinary (*xml, out);
+            d.setStateInformation (out.getData(), (int) out.getSize());
+        };
+        auto pv = [&] (const char* id) { return (int) d.apvts.getRawParameterValue (id)->load(); };
+        oldProject (4, 0, 8);
+        check (pv ("style") == 5 && pv ("digVar") == 1 && pv ("drummer") == 4, "projeto antigo: DIGIKAL semente par -> DIGITAL DMX");
+        oldProject (5, 1, 3);
+        check (pv ("style") == 4 && pv ("dhRiddim") == 1 && pv ("drummer") == 4, "projeto antigo: DANCEHALL 2K no One Drop -> BOUNCE");
+        oldProject (2, 1, 3);
+        check (pv ("style") == 1 && pv ("drummer") == 2, "projeto antigo: Carlton fica igual");
 
         // 3) a escolha do caminho fica salva no projeto
         juce::MemoryBlock mb;
@@ -173,6 +211,9 @@ int main (int argc, char** argv)
         if (arg2 != "0")   // dbr_render menu menu.png -> imagem da aba DUB DRUMS com o caminho POR ESTILO
         {
             proc.currentTab = 1;
+            // dbr_render menu menu.png <preset> <baterista> -> a tela com um preset e o baterista escolhido
+            if (argc > 3) d.loadGroove (juce::String (argv[3]).getIntValue());
+            if (argc > 4) set (d.apvts, "drummer", (float) juce::String (argv[4]).getIntValue());
             std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
             ed->setSize (BatteryRoot::baseW, BatteryRoot::baseH);
             pump (6);

@@ -1,3 +1,4 @@
+#include <cstring>
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "DMSamples.h"
@@ -46,7 +47,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout DubDrumsProcessor::createLay
                                                            AudioParameterFloatAttributes().withLabel ("%")));
     };
 
-    choice ("style", "Estilo", { "Rockers", "One Drop", "Boom Bap", "Dembow", "Dancehall 2K" }, 0);   // Dancehall 2K: MRD-12 2.3
+    choice ("style", "Estilo", { "Rockers", "One Drop", "Boom Bap", "Dembow", "Dancehall 2K", "Digital" }, 0);   // Dancehall 2K: 2.3; Digital: 2.4
     // bumbo e caixa principais por colcheia (8 posições, bit 0 = "1"); o estilo carrega o padrão dele
     layout.add (std::make_unique<AudioParameterInt> (ParameterID { "kickBeats", 1 },  "Bumbo (colcheias)", 0, 255,
                                                      dubdrums::defaultKickMask (dubdrums::Style::Rockers)));
@@ -70,7 +71,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout DubDrumsProcessor::createLay
     layout.add (std::make_unique<AudioParameterInt>  (ParameterID { "channel", 1 }, "Canal MIDI", 1, 16, 10));
 
     // 1.0: baterista, introdução, preview / som interno e mapa de notas
-    choice ("drummer", "Baterista", { "Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "Digikal", "Dancehall 2K" }, 0);   // preset inicial: Style Scott
+    // 2.4: o baterista é só o tempero; DIGIKAL e DANCEHALL 2K viraram estilos e o 4 agora é a MÁQUINA (sem tempero)
+    choice ("drummer", "Baterista", { "Style Scott", "Santa Davis", "Carlton Barrett", "Sly Dunbar", "Máquina" }, 0);   // preset inicial: Style Scott
     choice ("backbeat", "Batida principal", { "Caixa", "Aro", "Caixa + aro" }, 0);
     choice ("kit", "Kit", { "Anos 70 (samples DM)", "Digital (King Jammy / Sleng Teng)" }, 0);
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { "intro", 1 }, u8s ("Virada de introdução"), false));
@@ -92,6 +94,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout DubDrumsProcessor::createLay
     // Substitui o "dhVar" da 2.2 (riddim do baterista DANCEHALL 2K pelos grooves): setStateInformation converte.
     choice ("dhRiddim", "Riddim Dancehall 2K", { "Diwali", "Bounce", "Digital Pontuado", "Dembow 2K", "Applause", "Buzz",
                                                   "Coolie Dance", "Mad Antz", "Fiesta" }, 0);
+    // 2.4: máquina do estilo DIGITAL (antes era a semente ímpar/par do baterista DIGIKAL)
+    choice ("digVar", "Máquina do Digital", { "Casio MT-40", "Oberheim DMX" }, 0);
 
     return layout;
 }
@@ -178,27 +182,6 @@ void DubDrumsProcessor::parameterChanged (const juce::String&, float)
 
 void DubDrumsProcessor::timerCallback()
 {
-    // DANCEHALL 2K tem o bumbo dele: ao entrar ou sair dele, se a BATIDA PRINCIPAL ainda é a do estilo
-    // (não foi editada nem veio de um groove), troca para o bumbo do estilo com o baterista novo
-    const int dr = juce::roundToInt (apvts.getRawParameterValue ("drummer")->load());
-    if (dr != lastDrummer.load())
-    {
-        const int old = lastDrummer.exchange (dr);
-        if (old >= 0)
-        {
-            const auto st = (dubdrums::Style) juce::jlimit (0, dubdrums::numStyles - 1, juce::roundToInt (apvts.getRawParameterValue ("style")->load()));
-            const int kick = juce::roundToInt (apvts.getRawParameterValue ("kickBeats")->load());
-            const auto before = dubdrums::defaultKickMask (st, (dubdrums::Drummer) juce::jlimit (0, dubdrums::numDrummers - 1, old));
-            const auto after  = dubdrums::defaultKickMask (st, (dubdrums::Drummer) juce::jlimit (0, dubdrums::numDrummers - 1, dr));
-            if (kick == before && before != after)
-                if (auto* p = apvts.getParameter ("kickBeats"))
-                {
-                    p->beginChangeGesture();
-                    p->setValueNotifyingHost (p->convertTo0to1 ((float) after));
-                    p->endChangeGesture();
-                }
-        }
-    }
     if (dirty.exchange (false))
         regenerate();
 }
@@ -228,6 +211,7 @@ dubdrums::Settings DubDrumsProcessor::readSettings() const
     s.seed       = (uint32_t) juce::roundToInt (get ("seed"));
     s.dhVariant  = s.style == dubdrums::Style::Dancehall2K
                      ? juce::jlimit (0, dubdrums::numDancehallVariants - 1, juce::roundToInt (get ("dhRiddim"))) : 0;
+    s.digVariant = s.style == dubdrums::Style::Digital ? juce::jlimit (0, 1, juce::roundToInt (get ("digVar"))) : 0;
     s.strict     = strictReggae.load();
     return s;
 }
@@ -291,6 +275,7 @@ juce::String DubDrumsProcessor::settingsKey() const
       << "/" << (int) s.drummer << "/" << (int) s.backbeat << "/" << (int) s.machine << "/" << (int) s.fill << "/" << (int) s.intro << "/" << (int) s.seed;
     if (s.strict) k << "/strict";
     if (s.style == dubdrums::Style::Dancehall2K) k << "/dh" << s.dhVariant;   // riddim do estilo DANCEHALL 2K
+    if (s.style == dubdrums::Style::Digital)     k << "/dig" << s.digVariant;   // máquina do estilo DIGITAL
     return k;
 }
 
@@ -353,14 +338,24 @@ void DubDrumsProcessor::clearEdits()
 namespace
 {
     // valores "de verdade" de cada controle no groove (escolhas pelo índice; bars é o número de compassos)
+    const char* variantParam (const dubdrums::GroovePreset& g);
+
     std::vector<std::pair<const char*, float>> grooveValues (const dubdrums::GroovePreset& g)
     {
-        return { { "drummer", (float) g.drummer }, { "style", (float) g.style }, { "kickBeats", (float) g.kick },
+        std::vector<std::pair<const char*, float>> v { { "drummer", (float) g.drummer }, { "style", (float) g.style }, { "kickBeats", (float) g.kick },
                  { "snareBeats", (float) g.snare }, { "backbeat", (float) g.backbeat }, { "hatPattern", (float) g.hat },
                  { "swing", (float) g.swing }, { "swingAll", g.swingAll ? 1.0f : 0.0f }, { "dynamics", (float) g.dyn },
                  { "rndKick", (float) g.rndKick }, { "rndSnare", (float) g.rndSnare }, { "rndHat", (float) g.rndHat },
                  { "rndPerc", (float) g.rndPerc }, { "fill", g.fill ? 1.0f : 0.0f }, { "intro", g.intro ? 1.0f : 0.0f },
                  { "kit", (float) g.kit }, { "bars", (float) (g.bars - 1) }, { "seed", (float) g.seed }, { "bpm", (float) g.bpm } };
+        if (auto* vp = variantParam (g)) v.push_back ({ vp, (float) g.variant });
+        return v;
+    }
+
+    // 2.4: o riddim (DANCEHALL 2K) ou a máquina (DIGITAL) do preset
+    const char* variantParam (const dubdrums::GroovePreset& g)
+    {
+        return g.style == (int) dubdrums::Style::Dancehall2K ? "dhRiddim" : g.style == (int) dubdrums::Style::Digital ? "digVar" : nullptr;
     }
 }
 
@@ -413,7 +408,8 @@ bool DubDrumsProcessor::grooveIntact() const
     if (g < 0) return false;
     for (auto [id, value] : grooveValues (dubdrums::groovePresets[g]))
         if (auto* p = apvts.getRawParameterValue (id))
-            if (std::abs (p->load() - value) > 0.5f) return false;
+            if (std::strcmp (id, "drummer") != 0                  // o baterista é só o tempero: trocar não desfaz o preset
+                 && std::abs (p->load() - value) > 0.5f) return false;
     return true;
 }
 
@@ -512,7 +508,6 @@ void DubDrumsProcessor::changeVelocity (int gmNote, double beat, int delta)
 void DubDrumsProcessor::applyStyleDefaults (int styleIndex)
 {
     const auto st = (dubdrums::Style) juce::jlimit (0, dubdrums::numStyles - 1, styleIndex);
-    const auto dr = (dubdrums::Drummer) juce::jlimit (0, dubdrums::numDrummers - 1, juce::roundToInt (apvts.getRawParameterValue ("drummer")->load()));
     auto set = [this] (const char* id, int v)
     {
         if (auto* p = apvts.getParameter (id))
@@ -530,7 +525,7 @@ void DubDrumsProcessor::applyStyleDefaults (int styleIndex)
         set ("snareBeats", dubdrums::dancehallSnareMask (rd));
         return;
     }
-    set ("kickBeats",  dubdrums::defaultKickMask (st, dr));
+    set ("kickBeats",  dubdrums::defaultKickMask (st));
     set ("snareBeats", dubdrums::defaultSnareMask (st));
 }
 
@@ -855,7 +850,10 @@ bool DubDrumsProcessor::writeMidiFile (const juce::File& target, int onlyBar) co
 void DubDrumsProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
     if (auto xml = apvts.copyState().createXml())
+    {
+        xml->setAttribute ("org24", 1);   // organização ESTILO > PRESET > BATERISTA (2.4): não converte de novo
         copyXmlToBinary (*xml, dest);
+    }
 }
 
 void DubDrumsProcessor::setStateInformation (const void* data, int size)
@@ -865,18 +863,42 @@ void DubDrumsProcessor::setStateInformation (const void* data, int size)
         {
             // projeto da MRD-12 2.2: o riddim era o "dhVar" do baterista DANCEHALL 2K (1 Applause … 5 Fiesta);
             // na 2.3 ele vira o estilo DANCEHALL 2K com o riddim certo (Applause = 4 … Fiesta = 8)
-            int oldRiddim = 0;
+            int oldRiddim = 0, oldDrummer = 0, oldStyle = 0, oldSeed = 1;
             bool hasNew = false;
             for (auto* c : xml->getChildIterator())
             {
-                if (c->getStringAttribute ("id") == "dhVar")    oldRiddim = juce::roundToInt (c->getDoubleAttribute ("value"));
-                if (c->getStringAttribute ("id") == "dhRiddim") hasNew = true;
+                const auto id = c->getStringAttribute ("id");
+                const int v = juce::roundToInt (c->getDoubleAttribute ("value"));
+                if (id == "dhVar")    oldRiddim = v;
+                if (id == "dhRiddim") hasNew = true;
+                if (id == "drummer")  oldDrummer = v;
+                if (id == "style")    oldStyle = v;
+                if (id == "seed")     oldSeed = v;
             }
+            const bool before24 = ! xml->hasAttribute ("org24");   // projeto de antes da organização ESTILO > PRESET > BATERISTA
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            auto setP = [this] (const char* id, int v) { if (auto* p = apvts.getParameter (id)) p->setValueNotifyingHost (p->convertTo0to1 ((float) v)); };
             if (oldRiddim > 0 && ! hasNew)
             {
-                if (auto* p = apvts.getParameter ("dhRiddim")) p->setValueNotifyingHost (p->convertTo0to1 ((float) juce::jlimit (4, 8, oldRiddim + 3)));
-                if (auto* p = apvts.getParameter ("style"))    p->setValueNotifyingHost (p->convertTo0to1 ((float) dubdrums::Style::Dancehall2K));
+                setP ("dhRiddim", juce::jlimit (4, 8, oldRiddim + 3));
+                setP ("style", (int) dubdrums::Style::Dancehall2K);
+            }
+            if (before24 && oldDrummer == 4)
+            {
+                // DIGIKAL (2.0–2.3): vira o estilo DIGITAL (semente ímpar = MT-40, par = DMX), tocado pela MÁQUINA
+                setP ("style", (int) dubdrums::Style::Digital);
+                setP ("digVar", (oldSeed % 2) == 1 ? 0 : 1);
+                setP ("drummer", (int) dubdrums::Drummer::Maquina);
+            }
+            if (before24 && oldDrummer == 5)
+            {
+                // DANCEHALL 2K (2.1–2.3): vira o estilo DANCEHALL 2K com o riddim do estilo antigo, tocado pela MÁQUINA
+                if (oldStyle != (int) dubdrums::Style::Dancehall2K)
+                {
+                    setP ("dhRiddim", juce::jlimit (0, 3, oldStyle));   // Rockers = Diwali, One Drop = Bounce, Boom Bap = Pontuado, Dembow = Dembow 2K
+                    setP ("style", (int) dubdrums::Style::Dancehall2K);
+                }
+                setP ("drummer", (int) dubdrums::Drummer::Maquina);
             }
             lastDrummer = -1;   // projeto carregado: o bumbo salvo fica como está
         }
