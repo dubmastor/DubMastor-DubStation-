@@ -1,3 +1,14 @@
+## Mastor Reggae Drums MRD-12 2.4 — Dub Station
+
+- **Padrões organizados em ESTILO › PRESET › BATERISTA** (aba DUB DRUMS), aprovado pelo Mastor: o preset é a alma do padrão e o baterista põe o tempero dele por cima
+  - **ESTILO:** 6 botões: ROCKERS, ONE DROP, BOOM BAP, DEMBOW, **DH 2K** e **DIGITAL** (o antigo baterista DIGIKAL virou estilo, com a Casio MT-40 e a Oberheim DMX)
+  - **PRESET:** as setas do visor azul e o menu mostram só os presets do estilo escolhido (130 presets, por família); os 9 riddims do Dancehall 2K e as máquinas do Digital são presets
+  - **BATERISTA:** carregar um preset põe na chave o baterista **sugerido** (o Sly Dunbar no Digital e no DH 2K); trocar o baterista não desfaz o preset e a ficha mostra "SUGERIDO: …"
+  - Chave nova **MÁQUINA**: o preset puro, reto e sem enfeites (no lugar do DIGIKAL e do DANCEHALL 2K da chave)
+- Botões do ESTILO com a letra ajustada para o nome caber inteiro
+- Projetos antigos abrem convertidos: DIGIKAL vira o estilo DIGITAL (semente ímpar MT-40, par DMX) e o baterista DANCEHALL 2K vira o estilo DH 2K com o mesmo riddim; o banco de riddims continua com os mesmos grooves
+- Versão para celular 2.4 com a mesma organização
+
 ## Mastor Reggae Drums MRD-12 2.3 — Dub Station
 
 - **Estilo novo DANCEHALL 2K** (aba DUB DRUMS, 5º botão do ESTILO), aprovado pelo Mastor: vale para **qualquer baterista**
