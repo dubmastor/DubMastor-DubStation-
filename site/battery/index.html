@@ -162,6 +162,9 @@ canvas#pat{display:block;min-width:760px;width:100%;height:250px}
 .riddim.hidden{display:none}
 .riddim button{height:36px;border:0;border-radius:4px;background:#1a1512;color:#f2a93b;font-size:16px;cursor:pointer}
 .riddim .display{height:36px;justify-content:center;font-size:13px;letter-spacing:.06em}
+.sound-on{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;max-width:480px;margin:0 auto;display:block;
+  padding:15px;border:2px solid #0b5a26;border-radius:10px;background:#12813b;color:#fff;font:800 15px/1.2 inherit;font-family:inherit;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.5);cursor:pointer}
+.sound-on[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -297,6 +300,7 @@ canvas#pat{display:block;min-width:760px;width:100%;height:250px}
 <div class="foot">Versão para navegador do plugin VST3/AU DUB BATTERY REGGAE · <a href="../instrumentos.html">baixar o plugin para a DAW</a></div>
 </div><div class="wood"></div></div>
 
+<button class="sound-on" id="soundOn">🔊 TOQUE AQUI PARA LIGAR O SOM</button>
 <script src="../drums/generator.js"></script>
 <script src="../drums/grooves.js"></script>
 <script src="../riddimbank.js"></script>
@@ -371,8 +375,11 @@ const peaksCache = new Map();
 let voices = [];
 const hits = new Array(16).fill(null);         // {t, vel}: para acender o pad na hora certa
 
+// iPhone: sem isto o Web Audio obedece à chave de silencioso e a página fica muda (iOS 17+)
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+let ctxDead = false;                            // o contexto não voltou depois de uma ligação / troca de app: refaz no próximo toque
 function ensureAudio() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+  if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return ctx; }   // 'suspended' ou 'interrupted' (iOS)
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain();
   tapeNode = ctx.createWaveShaper(); tapeNode.oversample = '2x';
@@ -380,15 +387,56 @@ function ensureAudio() {
   analyser = ctx.createAnalyser(); analyser.fftSize = 512;
   master.connect(tapeNode).connect(lim).connect(ctx.destination); lim.connect(analyser);
   const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);   // iOS
+  ctx.onstatechange = soundHint;
   updateMaster();
-  loadFactory();
   return ctx;
 }
+// O celular só libera o som ao SOLTAR o dedo (touchend / pointerup / click), não ao encostar: por isso a liberação
+// é tentada em todo gesto, até o áudio estar rodando.
+// iPhone: um <audio> mudo em loop põe a página na categoria de "player de música", que toca mesmo no silencioso
+// (reforço para quando o navigator.audioSession não existe ou não vale, como em páginas abertas dentro de outros apps)
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let keeper = null;
+function toneWav(sec, hz) {                     // WAV mono 8 bits (hz 0 = silêncio)
+  const sr = 8000, n = Math.round(sr * sec), b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b[44 + i] = 128 + (hz ? Math.round(100 * Math.sin(i / sr * 2 * Math.PI * hz)) : 0);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function keepSession() {
+  if (!IOS) return;
+  if (!keeper) { keeper = new Audio(toneWav(1, 0)); keeper.loop = true; keeper.setAttribute('playsinline', ''); }
+  if (keeper.paused) keeper.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && keeper) keeper.pause(); });
+function unlockAudio() {
+  keepSession();
+  if (ctx && ctx.state === 'running') return;
+  if (ctx && ctxDead) {
+    const old = ctx, was = groove.isPlaying();
+    if (was) groove.stop();
+    ctx = null; voices = []; ctxDead = false; old.onstatechange = null; old.close().catch(() => {});
+    ensureAudio(); if (was) groove.start();
+  }
+  const c = ensureAudio();
+  if (c.state !== 'running') c.resume().catch(() => {});
+  setTimeout(() => { if (ctx === c && c.state !== 'running') ctxDead = true; soundHint(); }, 500);
+}
+for (const e of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(e, unlockAudio, { capture: true, passive: true });
+const wakeAudio = () => { if (ctx && !document.hidden) { ensureAudio(); setTimeout(soundHint, 300); } };
+document.addEventListener('visibilitychange', wakeAudio); window.addEventListener('pageshow', wakeAudio);
+function soundHint() { $('soundOn').hidden = !!ctx && ctx.state === 'running'; }
+// Os timbres carregam junto com a página (antes só começavam a baixar no 1º toque, que saía mudo)
+const waiting = new Map();                      // pads tocados antes de o timbre terminar de carregar
 async function loadFactory() {
+  const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, dec = new Off(1, 1, 44100);
   await Promise.all(SAMPLES.map(async ([f], i) => {
     try {
       const data = await (await fetch('samples/' + f)).arrayBuffer();
-      buffers[i] = await new Promise((res, rej) => ctx.decodeAudioData(data, res, rej));
+      buffers[i] = await new Promise((res, rej) => { const q = dec.decodeAudioData(data, res, rej); if (q && q.catch) q.catch(() => {}); });
+      for (const [pad, w] of waiting) if (st.pads[pad].sample === i) { waiting.delete(pad); if (performance.now() - w.at < 3000) trigger(pad, w.vel); }
     } catch (e) { console.warn('sample', f, e); }
   }));
   drawVisor();
@@ -422,6 +470,7 @@ function trigger(pad, vel, t, depth = 0) {
   const p = st.pads[pad];
   hits[pad] = { t, vel };
   if (p.choke > 0) for (const v of voices) if (st.pads[v.pad].choke === p.choke && v.t <= t) cut(v, t, 0.004);
+  if (!padBuffer(pad)) waiting.set(pad, { vel, at: performance.now() });
   spawn(pad, padBuffer(pad), vel, t, false);
   if (p.layer > 0 && buffers[p.layer - 1]) spawn(pad, buffers[p.layer - 1], vel, t, true);      // TIMBRE 2
   if (depth === 0 && p.link > 0 && p.link - 1 !== pad) trigger(p.link - 1, vel, t, 1);           // JUNTAR COM
@@ -1058,6 +1107,8 @@ let vuLv = 0;
 })();
 window.addEventListener('resize', () => { drawVisor(); drawEnv(); drawPattern(); });
 regenerate(); refresh();
+loadFactory();
+$('soundOn').onclick = () => { unlockAudio(); audition(); };   // toca o pad selecionado, para ouvir na hora
 </script>
 </body>
 </html>
