@@ -19,6 +19,7 @@ Toda mudança num plugin segue esta lista, na mesma pull request:
 3. **Versão para celular / navegador.** Todo plugin tem uma versão web em `site/<pasta>/index.html` (plugin novo: `site/web/<pasta em minúsculas>/`),
    no estilo da do Dub Horns (`site/web/dubhorns/`): um arquivo só, Web Audio, botão para liberar o áudio,
    teclado na tela que funciona no toque, layout de celular, link "← Dub Station" e a mesma versão do plugin.
+   Toda versão web carrega `site/som-celular.js` antes dos outros scripts (libera o som no iPhone; o `site/battery/` tem a mesma correção embutida).
    No card do site, o botão verde "▶ Tocar no celular / navegador". Plugin novo sem versão web não passa na checagem.
    Os plugins antigos marcados como `"web": "pendente"` no `plugins.json` devem ganhar a sua quando forem atualizados.
    Plugin com `"oculto": true` no `plugins.json` fica fora do site por enquanto (sem card); a checagem só avisa e falha se o card continuar lá.
