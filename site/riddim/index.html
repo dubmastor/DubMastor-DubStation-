@@ -338,6 +338,10 @@ nav.tabs button.need::after{content:"GERAR";font-family:var(--mono);font-size:9p
 .foot{max-width:1180px;margin:12px auto 0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.reel.spin::after{animation:none}.dot.hit{transform:none}header{transition:none}}
 @media (max-width:600px){.wood{width:8px}#scope{width:110px}.pbody{padding:12px}.catbar{grid-template-columns:1fr 1fr}.catbar input{grid-column:1/-1;order:-1}.cab .tb,.cab .tb select{width:100%}.midi{width:100%}}
+.vstbox{margin:0 0 14px;border-radius:10px;overflow:clip}.vstbox:empty{display:none}
+.vstmsg{padding:18px;text-align:center;font-weight:700;color:var(--amber);background:#120c07;border-radius:10px}
+.panel.vst .simples,.panel.vst .tb{display:none}.panel:not(.vst) .vstbox{display:none}
+.vmode{display:inline-flex;border:1px solid #0008;border-radius:8px;overflow:hidden}.vmode button{border:0;min-height:40px;padding:0 12px;font:700 12px var(--mono);background:#1b130d;color:#d8c9a8;cursor:pointer}.vmode button.on{background:var(--amber);color:#1b130d}
 </style>
 </head>
 <body>
@@ -357,10 +361,11 @@ nav.tabs button.need::after{content:"GERAR";font-family:var(--mono);font-size:9p
 <nav class="tabs" id="tabs" role="tablist"></nav>
 <main id="panels"></main>
 </div><div class="wood"></div></div>
-<p class="foot"><a href="../" style="color:var(--amber)">← Dub Station</a> · versão <span id="ver">2.9</span><br>O som daqui é prévia sintetizada; a bateria e as viradas tocam os samples DM do MRD-12; no plugin cada machine usa o próprio motor. Arraste o MIDI no computador; no celular o navegador não deixa arrastar arquivos.</p>
+<p class="foot"><a href="../" style="color:var(--amber)">← Dub Station</a> · versão <span id="ver">2.9</span><br>Cada aba toca o próprio plugin da Dub Station (mesmo motor, timbres, músicos e grooves). Arraste o MIDI no computador; no celular o navegador não deixa arrastar arquivos.</p>
 <script src="../som-celular.js"></script>
 <script src="../riddimbank.js"></script>
 <script src="../cadence.js"></script>
+<script src="vst-host.js"></script>
 <script>
 const VERSION = '2.9';   // mesma versão do plugin (RiddimMachine/CMakeLists.txt)
 {
@@ -385,7 +390,7 @@ function parseHarm(s){if(!s||s==='?')return null;try{return s.trim().split(/\s+/
 
 /* ---------- harmonia ---------- */
 const H={chords:parseHarm('Am:1 Am:1 Dm:1 Em:1'),seq:[],bars:4,bpm:74,cur:null};
-function buildSeq(){const s=[];H.chords.forEach((c,i)=>{for(let k=0;k<Math.round(c.len*2);k++)s.push(i)});if(s.length%2)s.push(s[s.length-1]);H.seq=s.slice(0,32);H.bars=H.seq.length/2}
+function buildSeq(){const s=[];H.chords.forEach((c,i)=>{for(let k=0;k<Math.round(c.len*2);k++)s.push(i)});if(s.length%2)s.push(s[s.length-1]);H.seq=s.slice(0,32);H.bars=H.seq.length/2;if(H.vst)vstHarm()}
 buildSeq();
 const cname=c=>NAMES[c.r]+c.q;
 const tones=c=>[c.r,(c.r+(c.q?3:4))%12,(c.r+(c.q==='°'?6:7))%12,c.r];
@@ -647,7 +652,7 @@ function pica(bp){const out=bp.map(r=>r.map(()=>0)),ev=[];for(let st=0;st<16;st+
 const patOf=I=>I.id==='pick'&&I.follow?pica(byId.bass.pat):I.pat;
 const anySolo=()=>M.some(i=>i.solo);
 const aud=I=>!I.mute&&(!anySolo()||I.solo);
-const fillStart=()=>{let m=16;byId.mif.pat.forEach(r=>r.forEach((v,s)=>{if(v&&s<m)m=s}));return m};
+const fillStart=()=>{const X=vstOf(byId.mif);if(X)return X.api.from();let m=16;byId.mif.pat.forEach(r=>r.forEach((v,s)=>{if(v&&s<m)m=s}));return m};
 
 /* ---------- master ---------- */
 const FX={hpf:20,lpf:20000,eqBy:false,sat:{on:false,mode:0,drive:.4},echo:{on:false,time:3,fb:.45,tone:.5},big:1};
@@ -665,20 +670,55 @@ function applyFX(){if(!ctx)return;hp.frequency.value=FX.eqBy?10:FX.hpf;lp.freque
  shaper.curve=curve(FX.sat.mode,FX.sat.drive);dry.gain.value=FX.sat.on?0:1;wet.gain.value=FX.sat.on?.85:0;
  dl.delayTime.value=Math.min(1.9,FX.echo.time*stepDur());fb.gain.value=FX.echo.fb;ef.frequency.value=600*8**FX.echo.tone;eOut.gain.value=FX.echo.on?1:0;big.gain.value=FX.big}
 
+/* ---------- os VSTs de verdade dentro das abas (vst-host.js): motor, timbres, músicos e grooves de cada plugin ---------- */
+let vbar=-1,expVS=null;const VS={},vstWait={},VTRIM={drums:2.3,bass:1.6,organ:.6,skank:.5,pick:.35,clav:.35,perc:1.2,mif:2,horns:.5,orch:.4};   // volume de cada VST no canal, para a mixagem ficar como era
+H.vst=!!window.VSTHost;
+/* harmonia no formato dos VSTs: acordes seguidos, em tempos, com o tom do 1º acorde */
+function vstH(){const slots=[];for(const i of H.seq){const c=H.chords[i],l=slots[slots.length-1];if(l&&l.i===i)l.beats+=2;else slots.push({i,root:c.r,minor:!!c.q,dim:c.q==='°',beats:2})}
+ const tot=H.bars*4;return{slots,bars:H.bars,key:{root:slots[0].root,minor:slots[0].minor},at(b){b=((b%tot)+tot)%tot;for(const s of slots){if(b<s.beats-1e-9)return s;b-=s.beats}return slots[0]}}}
+const vstOf=I=>{if(I.simple)return null;const X=(expVS||VS)[I.id];return X&&X.ok?X:null};
+function vstSync(X){X.H.h=vstH();X.H.bpm=H.bpm;X.api.harm(X.H.h);X.api.bpm(H.bpm)}
+function vstTry(X,f){try{return f(X.api)}catch(e){console.warn('VST '+X.id,e)}}
+function vstHarm(){for(const id in VS)if(VS[id].ok)vstTry(VS[id],()=>vstSync(VS[id]))}
+function vstBpm(){for(const id in VS)if(VS[id].ok){VS[id].H.bpm=H.bpm;vstTry(VS[id],a=>a.bpm(H.bpm))}}
+/* linha do baixo no compasso rb, para a pick guitar seguir: [passo, nota, duração em passos] */
+function vstBass(rb){const X=vstOf(byId.bass);if(X)return X.api.line(rb);const out=[];for(let s=0;s<16;s++)byId.bass.pat.forEach((r,l)=>{if(r[s])out.push([s,byId.bass.notes(l,chordAt(rb,s),s)[0],2])});
+ return out.map((e,i)=>[e[0],e[1],Math.min(4,(out[i+1]?out[i+1][0]:16)-e[0])])}
+function vstStep(X,s,v,b,t){const n=X.H.n;vstTry(X,a=>a.step(s,v,b,t,stepDur()));return X.H.n>n}
+function vstExt(X,I){X.H.ext=X.H.extra?(t,n,v,d)=>V(t,[n],v*.8,Math.max(.03,d),I.p,chans[I.id].in,I.TB[I.t]):null}
+/* faz f(api) agora ou assim que o VST abrir */
+function vstDo(I,f){const X=VS[I.id];if(X&&X.ok){vstTry(X,f);if(I.id==='piano')vstExt(X,I)}else(I.vq=I.vq||[]).push(f)}
+function vstMsg(I,m){const b=document.querySelector(`#p-${I.id} [data-vmsg]`);if(b){b.textContent=m;b.hidden=!m}}
+function vstLoad(I){if(I.simple||!ctx||!window.VSTHost)return Promise.resolve();if(vstWait[I.id])return vstWait[I.id];vstMsg(I,`Abrindo o ${I.full}…`);
+ return vstWait[I.id]=(async()=>{const dest=ctx.createGain();dest.gain.value=VTRIM[I.id]||1;dest.connect(chans[I.id].in);
+  const X=await VSTHost.open(I.id,{ac:ctx,dest,mount:document.querySelector(`#p-${I.id} .vstbox`),bass:vstBass,onBpm:setBpm});X.id=I.id;VS[I.id]=X;vstSync(X);
+  for(let i=0;i<150&&!X.api.ready();i++)await new Promise(r=>setTimeout(r,80));
+  for(const f of I.vq||[])vstTry(X,f);I.vq=[];if(I.id==='piano')vstExt(X,I);vstSync(X);X.ok=true;if(X.api.tab)vstTry(X,a=>a.tab());vstMsg(I,'');X.show(document.getElementById('p-'+I.id).classList.contains('active'))
+ })().catch(e=>{console.warn('VST',I.id,e);delete vstWait[I.id];I.simple=true;vstMode(I);toastMsg(`Não consegui abrir o ${I.name}: ficou no modo simples`)})}
+let vstBusy=null;
+/* abre, um por vez, os VSTs das machines que estão tocando */
+function vstAll(){if(!ctx||vstBusy)return;vstBusy=(async()=>{for(const I of M)if(!I.mute&&!I.simple&&!VS[I.id]){await vstLoad(I);await new Promise(r=>setTimeout(r,30))}})().finally(()=>vstBusy=null)}
+function vstMode(I){const p=document.getElementById('p-'+I.id);if(!p)return;p.classList.toggle('vst',!I.simple);p.querySelectorAll('.vmode button').forEach(b=>b.classList.toggle('on',(b.dataset.vm==='1')===!I.simple))}
+function vstShow(id){for(const k in VS)if(VS[k].ok)VS[k].show(k===id);const I=byId[id];if(I&&I.kind&&!I.simple&&!VS[id]){if(!ctx)initAudio();vstLoad(I)}}
+/* MIDI do VST: roda o sequenciador dele sem som e anota as notas. plan = [[compasso do riddim, último?], …] */
+function vstEv(I,plan,ch){const X=VS[I.id],sd=stepDur(),T0=50,ev=[];let v=-1,off=0;const hold=X.H.rec;X.H.rec=(n,ve,a,b)=>{const k=Math.max(0,Math.round((a-T0)/sd*24)),e=Math.max(k+3,Math.round((b-T0)/sd*24));ev.push([k,0x90|ch,Math.round(n),Math.max(1,Math.min(127,Math.round(ve)))]);ev.push([e,0x80|ch,Math.round(n),0])};
+ try{for(const[b,skip,cutAt]of plan){v++;while(v%H.bars!==b%H.bars)v++;if(!skip)for(let s=0;s<16;s++){if(cutAt!=null&&s>=cutAt)break;vstTry(X,a=>a.step(s,v,b,T0+(off+s)*sd,sd))}off+=16}}finally{X.H.rec=hold}return ev}
+
 /* ---------- sequenciador ---------- */
 const stepDur=()=>60/H.bpm/4;
 let playing=false,cur=0,bar=0,nextT=0,timer=null;const uiQ=[],hitQ=[];
-function sched(s,b,t,A){const c=chordAt(b,s),mif=byId.mif,last=A?A.last:b===H.bars-1,fOn=A?ARR.fill&&A.sec.on.mif!==false:mif.fill,fillNow=fOn&&aud(mif)&&last,fs=fillStart();
+function sched(s,b,t,A){if(s===0||vbar<0){let v=vbar+1;while(v%H.bars!==b%H.bars)v++;vbar=v}const c=chordAt(b,s),mif=byId.mif,last=A?A.last:b===H.bars-1,fOn=A?ARR.fill&&A.sec.on.mif!==false:mif.fill,fillNow=fOn&&aud(mif)&&last,fs=fillStart();
  for(const I of M){if(!aud(I))continue;if(A&&A.sec.on[I.id]===false)continue;if(I.id==='mif'&&!(fOn&&last))continue;if(I.id==='drums'&&fillNow&&s>=fs)continue;
+  const X=vstOf(I);if(X){if(vstStep(X,s,vbar,b,t))hitQ.push({id:I.id,t});continue}
   const o=chans[I.id].in,tI=I.sw&&s%2?t+(I.sw/100*2-1)*stepDur():t;patOf(I).forEach((row,l)=>{const v=row[s];if(!v)return;const vel=v===2?1:.62;
    if(I.kind==='drum')I.play(tI,l,vel,I.p,o);else I.play(t,I.notes(l,c,s),l,vel,DUR[I.p.dur]*stepDur(),I.p,o);hitQ.push({id:I.id,t})})}}
 function tick(){if(arrActive())return arrTick();while(nextT<ctx.currentTime+.12){if(bar>=H.bars)bar=0;sched(cur,bar,nextT);uiQ.push({s:cur,b:bar,t:nextT});nextT+=stepDur();if(++cur>=16){cur=0;bar=(bar+1)%H.bars}}}
 const $=id=>document.getElementById(id);
 let userStopped=false;
 $('play').onclick=e=>{if(!H.ready&&!playing){openSetup(true);return}if(!ctx)initAudio();ctx.resume();playing=!playing;if(!playing&&e&&e.isTrusted)userStopped=true;const b=$('play');
- if(playing){if(typeof arrAuto==='function')arrAuto();cur=0;bar=0;arrI=arrStart;arrB=0;arrStart=0;arrJump=-1;arrEndAt=0;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);b.textContent='■ STOP';b.className='btn big red'}
+ if(playing){vbar=-1;vstAll();if(typeof arrAuto==='function')arrAuto();cur=0;bar=0;arrI=arrStart;arrB=0;arrStart=0;arrJump=-1;arrEndAt=0;nextT=ctx.currentTime+.05;timer=setInterval(tick,25);b.textContent='■ STOP';b.className='btn big red'}
  else{clearInterval(timer);uiQ.length=0;b.textContent='▶ PLAY';b.className='btn big green';showStep(-1,0)}document.body.classList.toggle('live',playing);const b2=$('play2');b2.textContent=playing?'■ STOP':'▶ PLAY';b2.className='btn big '+(playing?'red':'green');};
-const setBpm=v=>{H.bpm=Math.max(40,Math.min(180,Math.round(v)));$('bpmv').textContent=H.bpm;applyFX();if(typeof renderTl==='function'&&$('tl'))renderTl();if(typeof seApply==='function')seApply()};
+const setBpm=v=>{H.bpm=Math.max(40,Math.min(180,Math.round(v)));$('bpmv').textContent=H.bpm;applyFX();if(typeof renderTl==='function'&&$('tl'))renderTl();if(typeof seApply==='function')seApply();vstBpm()};
 $('bm').onclick=()=>setBpm(H.bpm-1);$('bp').onclick=()=>setBpm(H.bpm+1);
 
 /* ---------- knob ---------- */
@@ -704,8 +744,8 @@ function instKnobs(I,box,mixer){
  box.append(knob('Pan',-1,1,I.p.pan,panF,v=>{I.p.pan=v;if(ctx)applyCh(I)},I.id+'.pan'));
  box.append(knob('Tape Echo',0,.8,I.p.echo,pct,v=>{I.p.echo=v;if(ctx)applyCh(I)},I.id+'.echo'));
  if(mixer)return;
- box.append(knob('Tom',0,1,I.p.tone,pct,v=>I.p.tone=v,I.id+'.tone'));
- if(I.kind==='mel')box.append(knob('Duração',0,5,I.p.dur,v=>DURL[v],v=>I.p.dur=v,I.id+'.dur',1))}
+ {const k1=knob('Tom',0,1,I.p.tone,pct,v=>I.p.tone=v,I.id+'.tone');k1.classList.add('simples');box.append(k1)}
+ if(I.kind==='mel'){const k2=knob('Duração',0,5,I.p.dur,v=>DURL[v],v=>I.p.dur=v,I.id+'.dur',1);k2.classList.add('simples');box.append(k2)}}
 
 /* ---------- MIDI ---------- */
 function vlq(n){const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b}
@@ -715,7 +755,7 @@ function smf(tracks){const out=[77,84,104,100,0,0,0,6,0,1,0,tracks.length,0,96];
   if(ti===0){const us=Math.round(6e7/H.bpm);tr.push(0,0xff,0x51,3,us>>16&255,us>>8&255,us&255)}
   let last=0;ev.forEach(([t,s,n,v])=>{tr.push(...vlq(t-last),s,n,v);last=t});tr.push(0,0xff,0x2f,0);out.push(77,84,114,107,...u32(tr.length),...tr)});
  return new Uint8Array(out)}
-function evFor(I,full){const st=24,ev=[],ch=I.kind==='drum'?9:0,pat=patOf(I),bars=I.id==='mif'?[H.bars-1]:[...Array(H.bars).keys()];
+function evFor(I,full){if(vstOf(I)){const n=H.bars,ch=I.kind==='drum'?9:0;return vstEv(I,I.id==='mif'?(full?[...Array(n).keys()].map(b=>[b,b<n-1]):[[n-1,false]]):[...Array(n).keys()].map(b=>[b,false]),ch)}const st=24,ev=[],ch=I.kind==='drum'?9:0,pat=patOf(I),bars=I.id==='mif'?[H.bars-1]:[...Array(H.bars).keys()];
  bars.forEach(b=>{const off=(I.id==='mif'&&!full?0:b)*16;for(let s=0;s<16;s++)pat.forEach((row,l)=>{const v=row[s];if(!v)return;const ns=I.kind==='drum'?[I.midi[l]]:I.notes(l,chordAt(b,s),s),len=I.kind==='drum'?12:Math.max(6,Math.round(DUR[I.p.dur]*st)),tk=(off+s)*st;
   ns.forEach(n=>{ev.push([tk,0x90|ch,n,v===2?112:84]);ev.push([tk+len,0x80|ch,n,0])})})});return ev}
 function evHarm(){const ev=[];let t=0;H.chords.forEach(c=>{const L=Math.round(c.len*384);voic(tones(c).slice(0,3),57).forEach(n=>{ev.push([t,0x90,n,90]);ev.push([t+L-4,0x80,n,0])});t+=L});return ev}
@@ -726,7 +766,7 @@ const midiBtn=(sub)=>`<span class="midi" draggable="true" role="button" tabindex
 /* ---------- abas ---------- */
 const tabs=$('tabs'),panels=$('panels');
 tabs.innerHTML=TABS.map(t=>`<button role="tab" data-t="${t.id}" style="--c:${t.color};--th1:${t.th[0]};--th2:${t.th[1]};--tl:${t.th[4]}">${'mute' in t?`<span class="tmute" data-tmute="${t.id}" title="Mutar / desmutar ${t.name}" aria-label="Mutar ou desmutar ${t.name}"><span class="dot" data-dot="${t.id}"></span></span>`:`<span class="dot" data-dot="${t.id}"></span>`}${t.tab||t.name}${t.code?` <small>${t.code}</small>`:''}</button>`).join('');
-function show(id){const T=byId[id];if(T.kind&&T.renderGen)T.renderGen();tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});panels.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
+function show(id){const T=byId[id];setTimeout(()=>vstShow(id),0);if(T.kind&&T.renderGen)T.renderGen();tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});panels.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
  const u=$('unit').style;u.setProperty('--h1',T.th[0]);u.setProperty('--h2',T.th[1]);u.setProperty('--l1',T.th[2]);u.setProperty('--l2',T.th[3]);u.setProperty('--l3',T.th[3]);u.setProperty('--htx',T.th[4]);
  $('hsub').textContent=T.code?`${T.full} · ${T.code}`:T.main?'Principal · controla todas as machines':T.riddim?'Riddim · harmonia':'Dub Station · DubMastor';
 }
@@ -879,6 +919,7 @@ function gen(I,mi,style){const m=MUS[I.id][mi],v=STY[I.id][style];I.musician=m.n
   (m.f||[]).forEach(([l,op,p,mk])=>{if(l>=I.pat.length)return;MASK[mk].forEach(s=>{if(Math.random()>p)return;
    if(op==='+'){if(!I.pat[l][s])I.pat[l][s]=1}else if(!(I.kind==='drum'&&l===1&&(s===4||s===12)))I.pat[l][s]=0})})}
  if(m.tb)setTimbre(I,m.tb);const ps=document.querySelector(`#p-${I.id} [data-pre]`);if(ps&&I.presets[I.preset])ps.value=I.preset;
+ if(I.p0&&window.VSTHost){const pn=I.preset,mn=m.n,sc=(H.cur&&!H.cur.gen?H.cur:H.ctx)||{};vstDo(I,a=>{a.musician(mn,style);if(a.style)a.style(style);if(a.preset)a.preset(pn);if(a.estilo)a.estilo(sc.st);if(m.tb&&a.timbre&&I.id!=='clav'&&I.id!=='horns')a.timbre(m.tb)})}
  I.need=false;I.orig=false;renderGrid(I)}
 /* caixa de gerar linha em cada machine */
 function setupGen(I,box){I.renderGen=()=>{const c=H.cur&&!H.cur.gen?H.cur:H.ctx,sg=suggest(I,c),L=MUS[I.id];
@@ -911,6 +952,7 @@ function loadRiddim(c){H.ready=true;$('setup').hidden=true;H.cur=c;H.ctx=null;co
  // bateria e baixo sempre tocam: a parte que não existe na gravação é gerada pelo músico sugerido para o riddim
  const sc={st:c.st,y:c.y||0,kit:c.kit||'R',dr:c.dr,bass:c.bass};
  ['drums','bass'].forEach(id=>{const I=byId[id];if(I.orig)return;const sg=suggest(I,sc);if(sg&&sg.length){gen(I,sg[0].mi,sg[0].s);I.mute=false}});
+ {const RB=(window.RIDDIM_BANK||{}).entries||[],k=RB.findIndex(e=>e.name===c.s&&e.artist===c.a);if(k>=0)['drums','bass'].forEach(id=>vstDo(byId[id],a=>a.bank(RB[k],k)))}
  rodaSkankPiano(sc);
  byId.horns.need=false;byId.orch.need=false;
  renderChords();renderToggles();M.forEach(I=>I.renderGen&&I.renderGen());renderMenu();if(!playing)$('play').click()}
@@ -1028,16 +1070,16 @@ dragMidi(rp.querySelector('.cab .midi'),()=>[`MRM-0420 ${fileTag()} (riddim comp
 dragMidi($('hmidi'),()=>[`MRM-0420 ${fileTag()} acordes.mid`,smf([{n:'Acordes',ev:evHarm()}])]);
 
 /* machines */
-function setPreset(I,name){if(!I.presets[name])return;I.preset=name;if(I.id==='pick')I.follow=false;I.pat=I.presets[name].map(P);if(I.onPreset)I.onPreset(name);const s=document.querySelector(`#p-${I.id} [data-pre]`);if(s)s.value=name;renderGrid(I)}
-function setTimbre(I,name){if(!(name in I.TB))return;I.t=name;document.querySelectorAll(`[data-tbsync="${I.id}"]`).forEach(x=>x.value=name);if(I.onTimbre){I.onTimbre();renderGrid(I)}const s=document.querySelector(`#p-${I.id} [data-tb]`);if(s)s.value=name}
-M.forEach(I=>{const el=mk(`<section class="panel" id="p-${I.id}" style="${thVars(I)}">${cab(I,I.name,I.full+' · Dub Station',`<button class="btn pwr" data-pwr="${I.id}"><i></i><span>LIGADA</span></button><label class="tb">Timbre<select data-tb>${Object.keys(I.TB).map(k=>`<option>${k}</option>`).join('')}</select></label>${midiBtn(I.name.toLowerCase()+' · '+'compassos do riddim')}`)}
-<div class="pbody"><div class="genbox" data-genbox></div><p class="hint">${I.hint}</p>
-<div class="row tools"><select data-pre aria-label="Preset">${Object.keys(I.presets).map(k=>`<option>${k}</option>`).join('')}</select>${msBtns(I)}<button class="btn" data-clr>Limpar</button>
-${I.id==='mif'?`<button class="btn" data-fill>Virada no último compasso</button>`:''}${I.id==='pick'?`<button class="btn" data-fol>Pica-pau no baixo (MRB)</button>`:''}</div>
-<div class="gridwrap"><div class="grid"></div></div>${I.id==='perc'?'<div class="pieces" data-pieces></div>':''}
-<div class="legend"><span><b style="background:#7a5430"></b>nota</span><span><b style="background:${I.color}"></b>acento</span><span><b style="background:#1a120c;border-color:#5a1d14"></b>coluna da caixa (2 e 4)</span><span>Toque: nota → acento → apaga</span></div>
-<div class="knobs"></div></div></section>`);
- panels.append(el);instKnobs(I,el.querySelector('.knobs'));
+function setPreset(I,name){if(!I.presets[name])return;I.preset=name;if(I.id==='pick')I.follow=false;I.pat=I.presets[name].map(P);if(I.onPreset)I.onPreset(name);if(I.p0)vstDo(I,a=>a.preset?a.preset(name):I.id==='piano'&&a.musician('',name));const s=document.querySelector(`#p-${I.id} [data-pre]`);if(s)s.value=name;renderGrid(I)}
+function setTimbre(I,name){if(!(name in I.TB))return;I.t=name;if(I.p0)vstDo(I,a=>a.timbre&&a.timbre(name));document.querySelectorAll(`[data-tbsync="${I.id}"]`).forEach(x=>x.value=name);if(I.onTimbre){I.onTimbre();renderGrid(I)}const s=document.querySelector(`#p-${I.id} [data-tb]`);if(s)s.value=name}
+M.forEach(I=>{const el=mk(`<section class="panel" id="p-${I.id}" style="${thVars(I)}">${cab(I,I.name,I.full+' · Dub Station',`<button class="btn pwr" data-pwr="${I.id}"><i></i><span>LIGADA</span></button><label class="tb">Timbre<select data-tb>${Object.keys(I.TB).map(k=>`<option>${k}</option>`).join('')}</select></label><span class="vmode" title="VST completo: o próprio plugin dentro da aba. Simples: a versão leve, para celular antigo"><button data-vm="1">VST COMPLETO</button><button data-vm="0">SIMPLES</button></span>${midiBtn(I.name.toLowerCase()+' · '+'compassos do riddim')}`)}
+<div class="pbody"><div class="genbox" data-genbox></div><p class="hint simples">${I.hint}</p>
+<div class="row tools"><select class="simples" data-pre aria-label="Preset">${Object.keys(I.presets).map(k=>`<option>${k}</option>`).join('')}</select>${msBtns(I)}<button class="btn simples" data-clr>Limpar</button>
+${I.id==='mif'?`<button class="btn" data-fill>Virada no último compasso</button>`:''}${I.id==='pick'?`<button class="btn simples" data-fol>Pica-pau no baixo (MRB)</button>`:''}</div>
+<div class="gridwrap simples"><div class="grid"></div></div>${I.id==='perc'?'<div class="pieces simples" data-pieces></div>':''}
+<div class="legend simples"><span><b style="background:#7a5430"></b>nota</span><span><b style="background:${I.color}"></b>acento</span><span><b style="background:#1a120c;border-color:#5a1d14"></b>coluna da caixa (2 e 4)</span><span>Toque: nota → acento → apaga</span></div>
+<div class="knobs"></div><div class="vstmsg" data-vmsg hidden></div><div class="vstbox"></div></div></section>`);
+ panels.append(el);instKnobs(I,el.querySelector('.knobs'));vstMode(I);el.querySelector('.vmode').onclick=e=>{const b=e.target.closest('[data-vm]');if(!b)return;I.simple=b.dataset.vm==='0';vstMode(I);if(!I.simple){if(!ctx)initAudio();vstLoad(I).then(()=>vstShow(I.id))}};
  el.querySelector('[data-tb]').onchange=e=>{I.t=e.target.value;document.querySelectorAll(`[data-tbsync="${I.id}"]`).forEach(x=>x.value=I.t);if(I.onTimbre){I.onTimbre();renderGrid(I)}};
  setupGen(I,el.querySelector('[data-genbox]'));
  el.querySelector('[data-pre]').onchange=e=>{setPreset(I,e.target.value);renderToggles()};
@@ -1063,7 +1105,7 @@ M.forEach(I=>{const s=mk(`<div class="group strip" data-strip="${I.id}" style="-
 $('unsolo').onclick=()=>{M.forEach(i=>i.solo=false);renderToggles()};
 $('unmute').onclick=()=>{M.forEach(i=>i.mute=false);renderToggles()};
 document.addEventListener('click',e=>{const pw=e.target.closest('[data-pwr]');if(pw){const I=byId[pw.dataset.pwr];if(I.need&&pw.classList.contains('mc')){show(I.id);document.getElementById('unit').scrollIntoView({block:'start'});return}I.mute=!I.mute;renderToggles();return}const m=e.target.closest('[data-mute]'),s=e.target.closest('[data-solo]');if(m){byId[m.dataset.mute].mute=!byId[m.dataset.mute].mute;renderToggles()}if(s){byId[s.dataset.solo].solo=!byId[s.dataset.solo].solo;renderToggles()}});
-function renderToggles(){if(typeof renderArr==='function'&&document.getElementById('secs'))renderArr();document.querySelectorAll('[data-mute]').forEach(b=>b.classList.toggle('on',byId[b.dataset.mute].mute));
+function renderToggles(){if(playing)vstAll();if(typeof renderArr==='function'&&document.getElementById('secs'))renderArr();document.querySelectorAll('[data-mute]').forEach(b=>b.classList.toggle('on',byId[b.dataset.mute].mute));
  document.querySelectorAll('[data-solo]').forEach(b=>b.classList.toggle('on',byId[b.dataset.solo].solo));
  M.forEach(I=>{const off=!aud(I);tabs.querySelector(`[data-t="${I.id}"]`).classList.toggle('muted',off);document.querySelector(`[data-strip="${I.id}"]`).classList.toggle('off',off)});
  document.querySelectorAll('[data-pwr]').forEach(b=>{const off=byId[b.dataset.pwr].mute;b.classList.toggle('off',off);(b.querySelector('.st span')||b.querySelector('span')).textContent=off?'DESLIGADA':'LIGADA';if(b.classList.contains('mc'))b.classList.toggle('off',off);const pn=$('p-'+b.dataset.pwr);if(pn)pn.classList.toggle('mute',off)});
@@ -1167,11 +1209,11 @@ while(SHOW.length<10)SHOW.push(null);SHOW=SHOW.slice(0,10);let showCur=-1;
 const saveShow=()=>{try{localStorage.setItem(SHOW_KEY,JSON.stringify(SHOW))}catch(e){}};
 function snap(name){return{v:1,name,date:Date.now(),ready:!!H.ready,bpm:H.bpm,chords:H.chords.map(c=>({r:c.r,q:c.q,len:c.len})),cur:H.cur?{...H.cur}:null,
  fx:{hpf:FX.hpf,lpf:FX.lpf,eqBy:FX.eqBy,sat:{...FX.sat},echo:{...FX.echo},big:FX.big},arr:JSON.parse(JSON.stringify(ARR)),
- m:Object.fromEntries(M.map(I=>[I.id,{pat:I.pat.map(r=>[...r]),mute:I.mute,solo:I.solo,t:I.t,preset:I.preset,p:{...I.p},musician:I.musician||null,style:I.style||null,need:!!I.need,orig:!!I.orig,
+ m:Object.fromEntries(M.map(I=>[I.id,{vst:vstOf(I)?vstTry(VS[I.id],a=>a.get()):undefined,simple:!!I.simple,pat:I.pat.map(r=>[...r]),mute:I.mute,solo:I.solo,t:I.t,preset:I.preset,p:{...I.p},musician:I.musician||null,style:I.style||null,need:!!I.need,orig:!!I.orig,
   follow:I.id==='pick'?!!I.follow:undefined,fill:I.id==='mif'?!!I.fill:undefined,snd:I.snd?[...I.snd]:undefined,tr:I.tr?I.tr.map(t=>({...t})):undefined,sw:I.sw}]))}}
 function restore(st){if(!st)return;H.ready=st.ready;$('setup').hidden=true;H.cur=st.cur;H.ctx=null;H.chords=st.chords.map(c=>({...c}));buildSeq();setBpm(st.bpm);
  Object.assign(FX,{hpf:st.fx.hpf,lpf:st.fx.lpf,eqBy:st.fx.eqBy,big:st.fx.big});Object.assign(FX.sat,st.fx.sat);Object.assign(FX.echo,st.fx.echo);
- for(const I of M){const x=st.m[I.id];if(!x)continue;I.mute=x.mute;I.solo=x.solo;I.preset=x.preset;I.musician=x.musician;I.style=x.style;I.need=x.need;I.orig=x.orig;
+ for(const I of M){const x=st.m[I.id];if(!x)continue;I.simple=x.simple!==undefined?x.simple:true;vstMode(I);if(x.vst)vstDo(I,a=>{a.set(x.vst);const X=VS[I.id];if(X)vstSync(X)});I.mute=x.mute;I.solo=x.solo;I.preset=x.preset;I.musician=x.musician;I.style=x.style;I.need=x.need;I.orig=x.orig;
   if(x.snd)I.snd=[...x.snd];if(x.tr)I.tr=x.tr.map(t=>({...t}));if(x.sw!==undefined)I.sw=x.sw;if(I.id==='pick')I.follow=x.follow;if(I.id==='mif')I.fill=x.fill;
   if(x.t in I.TB){I.t=x.t;document.querySelectorAll(`[data-tbsync="${I.id}"]`).forEach(e=>e.value=x.t);const s=document.querySelector(`#p-${I.id} [data-tb]`);if(s)s.value=x.t}
   if(I.syncLanes)I.syncLanes();
@@ -1267,7 +1309,7 @@ function arrFrame(now){while(arrQ.length&&arrQ[0].t<=now){const q=arrQ.shift();a
  if((!playing||!arrActive())&&arrShown>=0){arrShown=-1;arrLight(-1,0)}
  if(arrShown>=0){const bt=Math.floor(now/(stepDur()*4));if(bt!==arrBeat){arrBeat=bt;const el=document.querySelector('.blk.now');if(el){el.classList.add('beat');setTimeout(()=>el.classList.remove('beat'),110)}}}}
 /* MIDI do arranjo: cada machine segue as partes (quem toca, viradas no fim, harmonia recomeçando) */
-function evArr(I){const st=24,ev=[],ch=I.kind==='drum'?9:0,pat=patOf(I),fs=fillStart(),mif=byId.mif;let off=0;
+function evArr(I){if(vstOf(I)){const plan=[],fs=fillStart(),mif=byId.mif;ARR.order.forEach(k=>{const sec=ARR.secs[k];if(!sec)return;for(let ab=0;ab<sec.bars;ab++){const last=ab===sec.bars-1,fOn=ARR.fill&&sec.on.mif!==false;plan.push([ab%H.bars,sec.on[I.id]===false||(I.id==='mif'&&!(fOn&&last)),I.id==='drums'&&fOn&&last&&aud(mif)?fs:null])}});return vstEv(I,plan,I.kind==='drum'?9:0)}const st=24,ev=[],ch=I.kind==='drum'?9:0,pat=patOf(I),fs=fillStart(),mif=byId.mif;let off=0;
  ARR.order.forEach(k=>{const sec=ARR.secs[k];if(!sec)return;for(let ab=0;ab<sec.bars;ab++,off+=16){const rb=ab%H.bars,last=ab===sec.bars-1,fOn=ARR.fill&&sec.on.mif!==false,fillNow=fOn&&aud(mif)&&last;
   if(sec.on[I.id]===false)continue;if(I.id==='mif'&&!(fOn&&last))continue;
   for(let s=0;s<16;s++){if(I.id==='drums'&&fillNow&&s>=fs)continue;pat.forEach((row,l)=>{const v=row[s];if(!v)return;const ns=I.kind==='drum'?[I.midi[l]]:I.notes(l,chordAt(rb,s),s),len=I.kind==='drum'?12:Math.max(6,Math.round(DUR[I.p.dur]*st)),tk=(off+s)*st;
@@ -1276,7 +1318,7 @@ function evArrHarm(){const ev=[];let off=0;ARR.order.forEach(k=>{const sec=ARR.s
 /* ---------- EXPORTAR MP3: renderiza o arranjo offline (mesmo motor e mixer) e codifica com o LAME ---------- */
 function loadLame(){return window.lamejs?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='lame.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('lame'));document.head.append(sc)})}
 const sleep0=()=>new Promise(r=>setTimeout(r,0));
-let exporting=false;
+let exporting=false,expEX=null;
 async function exportMp3(){if(exporting)return;if(!H.ready){toastMsg('Crie ou carregue um riddim antes de exportar');return}
  if(!ARR.order.length){toastMsg('Monte a ordem da música antes de exportar');return}
  const btn=$('arrmp3'),say=m=>btn.textContent=m;exporting=true;btn.disabled=true;
@@ -1289,9 +1331,13 @@ async function exportMp3(){if(exporting)return;if(!H.ready){toastMsg('Crie ou ca
   const cap=()=>({ctx,noiseBuf,bus,hp,lp,dry,wet,shaper,big,an,eIn,dl,fb,ef,eOut,chans:{...chans},lastBass,openHats:[...openHats]});
   const put=g=>{({ctx,noiseBuf,bus,hp,lp,dry,wet,shaper,big,an,eIn,dl,fb,ef,eOut,lastBass}=g);Object.assign(chans,g.chans);openHats.length=0;openHats.push(...g.openHats)};
   const live=cap();let og;
+  for(const I of M)if(aud(I)&&!I.simple){say(`Preparando ${I.name}…`);await vstLoad(I)}
   try{initAudio(off);lastBass=null;openHats.length=0;og=cap()}finally{put(live)}
+  const EX={};for(const I of M){const X=aud(I)&&vstOf(I);if(!X)continue;say(`Preparando ${I.name}…`);const dest=off.createGain();dest.gain.value=VTRIM[I.id]||1;dest.connect(og.chans[I.id].in);
+   const Y=await VSTHost.open(I.id,{ac:off,dest,bass:vstBass});Y.id=I.id;for(let i=0;i<150&&!Y.api.ready();i++)await new Promise(r=>setTimeout(r,80));await Y.api.set(JSON.parse(JSON.stringify(X.api.get())));vstSync(Y);Y.H.extra=X.H.extra;if(I.id==='piano')vstExt(Y,I);Y.ok=true;EX[I.id]=Y}
+  expEX=EX;vbar=-1;say('Gravando a música…');
   const plan=[];let t=.05;ARR.order.forEach(k=>{const sec=ARR.secs[k];if(!sec)return;for(let ab=0;ab<sec.bars;ab++){plan.push({t,sec,ab});t+=16*sd}});
-  const q=128/SRATE,doBar=i=>{const P=plan[i];put(og);try{for(let st=0;st<16;st++)sched(st,P.ab%H.bars,P.t+st*sd,{sec:P.sec,last:P.ab===P.sec.bars-1})}finally{og=cap();put(live);hitQ.length=0}};
+  const q=128/SRATE,doBar=i=>{const P=plan[i];put(og);expVS=EX;try{for(let st=0;st<16;st++)sched(st,P.ab%H.bars,P.t+st*sd,{sec:P.sec,last:P.ab===P.sec.bars-1})}finally{og=cap();put(live);expVS=null;hitQ.length=0}};
   doBar(0);if(plan.length>1)doBar(1);
   for(let i=2;i<plan.length;i++){const at=Math.max(q,Math.floor((plan[i].t-.5)/q)*q);off.suspend(at).then(()=>{doBar(i);say(`Gravando a música… ${Math.round(i/plan.length*100)}%`);off.resume()})}
   const buf=await off.startRendering();
@@ -1306,7 +1352,7 @@ async function exportMp3(){if(exporting)return;if(!H.ready){toastMsg('Crie ou ca
   a.download=`MRM-0420 ${fileTag()} (arranjo ${bars} compassos, ${H.bpm} BPM).mp3`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toastMsg(`MP3 pronto: ${mmss(end/SRATE)} · ${(blob.size/1048576).toFixed(1)} MB`)}
  catch(e){console.error(e);toastMsg(e&&e.message==='lame'?'Não consegui carregar o codificador de MP3':'Não consegui exportar o MP3 neste navegador')}
- finally{exporting=false;btn.disabled=false;btn.textContent='⬇ EXPORTAR MP3'}}
+ finally{for(const k in expEX||{})expEX[k].close();expEX=null;vbar=-1;exporting=false;btn.disabled=false;btn.textContent='⬇ EXPORTAR MP3'}}
 $('arrmp3').onclick=exportMp3;
 dragMidi(ap.querySelector('.cab .midi'),()=>[`MRM-0420 ${fileTag()} (arranjo ${arrBars()} compassos).mid`,smf([{n:'Acordes',ev:evArrHarm()},...M.filter(I=>aud(I)&&ARR.order.some(k=>ARR.secs[k]&&ARR.secs[k].on[I.id]!==false)).map(I=>({n:`${mlabel(I)} ${I.code}`,ev:evArr(I)}))])]);
 renderArr();
