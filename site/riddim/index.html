@@ -206,6 +206,10 @@ section.panel.mute .grid{opacity:.4}
 .pc .v{font-family:var(--disp);font-size:17px;color:var(--cream);margin:6px 0 4px;line-height:1.15}
 .pc .s{font-size:11px;color:var(--muted);line-height:1.35}
 .dact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.aviso{display:flex;gap:10px;background:#3b260f;border:2px solid #f2c23a;border-radius:8px;padding:10px 12px;margin:0 0 10px;color:var(--text);font-size:14px;line-height:1.4}
+.aviso i{flex:none;width:26px;height:26px;border-radius:50%;background:#f2c23a;color:var(--ink);font:normal 700 17px/26px var(--mono);text-align:center}
+.aviso b{display:block;color:#ffd27a;font-size:15px}
+.exm{display:inline-block;background:#f2c23a;color:var(--ink);border-radius:3px;padding:0 6px;font-weight:600}
 .need-note{font-size:12px;color:#ffcf8a;margin-top:10px;line-height:1.4}
 /* aba acesa = falta gerar */
 nav.tabs button.need{color:#ffe1a8;animation:needp 1.2s ease-in-out infinite}
@@ -384,10 +388,13 @@ const STYLES=[...new Set(CAT.map(c=>c.st))];
 function parseHarm(s){if(!s||s==='?')return null;try{return s.trim().split(/\s+/).map(tok=>{const[c,l]=tok.split(':');const m=c.match(/^([A-G][#b]?)(m|°)?$/);if(!m)throw 0;return{r:NOTE[m[1]],q:m[2]||'',len:l==='1/2'?.5:Math.max(.5,+l||1)}})}catch(e){return null}}
 
 /* ---------- harmonia ---------- */
-const H={chords:parseHarm('Am:1 Am:1 Dm:1 Em:1'),seq:[],bars:4,bpm:74,cur:null};
+/* músicas com harmonia pendente tocam sempre este exemplo, com aviso na ficha (nunca os acordes da música anterior) */
+const EXEMPLO='Am:1 Am:1 Dm:1 Em:1',EXEMPLO_TXT=EXEMPLO.replace(/:1/g,'');
+const H={chords:parseHarm(EXEMPLO),seq:[],bars:4,bpm:74,cur:null};
 function buildSeq(){const s=[];H.chords.forEach((c,i)=>{for(let k=0;k<Math.round(c.len*2);k++)s.push(i)});if(s.length%2)s.push(s[s.length-1]);H.seq=s.slice(0,32);H.bars=H.seq.length/2}
 buildSeq();
 const cname=c=>NAMES[c.r]+c.q;
+const noExemplo=()=>H.chords.map(c=>cname(c)+':'+c.len).join(' ')===EXEMPLO;   // some quando os acordes são trocados
 const tones=c=>[c.r,(c.r+(c.q?3:4))%12,(c.r+(c.q==='°'?6:7))%12,c.r];
 const chIdx=(b,s)=>H.seq[((b%H.bars)*2+(s>>3))%H.seq.length];
 const chordAt=(b,s)=>tones(H.chords[chIdx(b,s)]);
@@ -783,7 +790,7 @@ function renderChords(){$('chords').innerHTML=H.chords.map((c,i)=>`<div class="c
 /* próximas harmonias (cadências do reggae, ../cadence.js = CadenceHints.h do plugin): a partir do acorde anterior, na tonalidade do acorde 1 */
 function hintsFor(i){if(!window.cadenceHints||i<1)return[];const t=H.chords[0],p=H.chords[i-1],mn=c=>c.q==='m'?1:0;return cadenceHints(t.r,mn(t),p.r,mn(p))}
 function hintChips(i){const h=hintsFor(i);if(!h.length)return'';return`<div class="hints"><span>combina</span>${h.map(x=>`<button data-hi="${i}" data-r="${x.root}" data-m="${x.minor}" class="${x.rank===1?'h1':''}${H.chords[i].r===x.root&&(H.chords[i].q==='m'?1:0)===x.minor?' on':''}" title="${x.label}">${NAMES[x.root]}${x.minor?'m':''}<i>${x.label}</i></button>`).join('')}</div>`}
-function renderLoaded(){const c=H.cur;const html=!H.ready?`<b>Nenhum riddim escolhido</b><br><span class="cnt">machine vazia · escolha um caminho em NOVO RIDDIM</span>`:c&&c.gen?`<b>${esc(c.s)}</b> — ${esc(c.a)}<br><span class="cnt">${esc(c.st)} · ${H.bpm} BPM · ${H.bars} compasso${H.bars>1?'s':''}</span>`:c?`<b>${esc(c.s)}</b> — ${esc(c.a)}${c.y?` (${c.y})`:''}${c.r?` · riddim ${esc(c.r)}`:''}<br><span class="cnt">${esc(c.st)} · ${H.bpm} BPM · ${DRUMMER[c.dr]} · ${KIT[c.kit]}${c.h==='?'?' · harmonia pendente':''} · ${H.bars} compasso${H.bars>1?'s':''}</span>`:`<b>Riddim livre</b><br><span class="cnt">${H.bars} compassos · escolha um riddim do mega banco ou monte a harmonia</span>`;document.querySelectorAll('.loaded').forEach(e=>e.innerHTML=html)}
+function renderLoaded(){const c=H.cur;const html=!H.ready?`<b>Nenhum riddim escolhido</b><br><span class="cnt">machine vazia · escolha um caminho em NOVO RIDDIM</span>`:c&&c.gen?`<b>${esc(c.s)}</b> — ${esc(c.a)}<br><span class="cnt">${esc(c.st)} · ${H.bpm} BPM · ${H.bars} compasso${H.bars>1?'s':''}</span>`:c?`<b>${esc(c.s)}</b> — ${esc(c.a)}${c.y?` (${c.y})`:''}${c.r?` · riddim ${esc(c.r)}`:''}<br><span class="cnt">${esc(c.st)} · ${H.bpm} BPM · ${DRUMMER[c.dr]} · ${KIT[c.kit]}${c.h==='?'&&noExemplo()?' · <span class="exm">acordes de exemplo</span>':''} · ${H.bars} compasso${H.bars>1?'s':''}</span>`:`<b>Riddim livre</b><br><span class="cnt">${H.bars} compassos · escolha um riddim do mega banco ou monte a harmonia</span>`;document.querySelectorAll('.loaded').forEach(e=>e.innerHTML=html)}
 $('chords').onchange=e=>{const s=e.target,i=+s.dataset.i;if(isNaN(i))return;const c=H.chords[i];if(s.dataset.k==='r')c.r=+s.value;else if(s.dataset.k==='q')c.q=s.value;else c.len=+s.value;buildSeq();renderChords()};
 $('chords').onclick=e=>{const hb=e.target.closest('[data-hi]');if(hb){const c=H.chords[+hb.dataset.hi];c.r=+hb.dataset.r;c.q=hb.dataset.m==='1'?'m':'';buildSeq();renderChords();return}const d=e.target.closest('[data-del]');if(!d)return;H.chords.splice(+d.dataset.del,1);buildSeq();renderChords()};
 $('addch').onclick=()=>{const l=H.chords[H.chords.length-1];H.chords.push({r:l.r,q:l.q,len:1});buildSeq();renderChords()};
@@ -904,7 +911,7 @@ function rodaSkankPiano(sc){const I=byId.piano,tb=I.t;const sg=sc?suggest(I,sc):
  if(sg&&sg.length)gen(I,sg[0].mi,sg[0].s);else{setPreset(I,'Padrão do skank');I.need=false;I.musician=null;renderGrid(I)}
  setTimbre(I,tb);I.mute=false}
 /* carregar um riddim do mega banco: bateria e baixo originais quando existem; o que não existe é gerado (o riddim sempre toca) */
-function loadRiddim(c){H.ready=true;$('setup').hidden=true;H.cur=c;H.ctx=null;const ch=parseHarm(c.h);if(ch){H.chords=ch;buildSeq()}setBpm(c.bpm);
+function loadRiddim(c){H.ready=true;$('setup').hidden=true;H.cur=c;H.ctx=null;H.chords=parseHarm(c.h)||parseHarm(EXEMPLO);buildSeq();setBpm(c.bpm);
  M.forEach(I=>{I.musician=null;I.orig=false;I.need=true;I.mute=true;I.solo=false});
  const dm=MUS.drums.findIndex(m=>m.c===c.dr);if(c.ds==='o'&&dm>=0){gen(byId.drums,dm,kitStyle('drums',c));byId.drums.orig=true;byId.drums.mute=false}
  const bm=MUS.bass.findIndex(m=>m.c===c.bass);if(c.bs==='o'&&bm>=0){gen(byId.bass,bm,kitStyle('bass',c));byId.bass.orig=true;byId.bass.mute=false}
@@ -949,8 +956,9 @@ function renderDet(){const d=$('mdet');let c=sel.c;if(!c&&sel.g)c=filt(GROUPS[se
  const miss=[c.ds!=='o'?'Bateria':null,c.bs!=='o'?'Baixo':null].filter(Boolean);
  d.innerHTML=`<div class="det"><h4>${esc(gkey(c))}</h4><div class="sub">${esc(c.st)}${g[0].y?' · '+g[0].y:''} · ${g.length} ${g.length>1?'versões':'versão'}</div>
  ${g.length>1?`<div class="vers">${g.map(v=>`<button data-c="${v.id}" class="${v.id===c.id?'on':''}">${lights(v)}<span>${esc(v.s)}<br><small>${esc(v.a)}${v.y?' · '+v.y:''}</small></span></button>`).join('')}</div>`:`<p class="hint" style="margin:0 0 10px">${esc(c.s)} — ${esc(c.a)}${c.y?' · '+c.y:''}</p>`}
+ ${c.h==='?'?`<div class="aviso" role="note"><i aria-hidden="true">!</i><div><b>Acordes de exemplo</b><span>A harmonia desta música ainda não foi conferida. Vai tocar ${EXEMPLO_TXT} só como exemplo. Você pode trocar na aba Riddim.</span></div></div>`:''}
  <div class="pcards">
- <div class="pc" style="--k:${c.hs==='c'?'#4fdc6a':c.hs==='a'?'#f2c23a':'#e2483a'}"><div class="k">RIDDIM <span class="lt"><i class="${LC[c.hs]}">R</i></span></div><div class="v">${esc(chordTxt(c.h))}</div><div class="s">${c.bpm} BPM · harmonia ${c.hs==='c'?'conferida':c.hs==='a'?'aproximada':'pendente'}</div></div>
+ <div class="pc" style="--k:${c.hs==='c'?'#4fdc6a':c.hs==='a'?'#f2c23a':'#e2483a'}"><div class="k">RIDDIM <span class="lt"><i class="${LC[c.hs]}">R</i></span></div><div class="v">${esc(chordTxt(c.h))}</div><div class="s">${c.bpm} BPM · ${c.hs==='c'?'harmonia conferida':c.hs==='a'?'harmonia aproximada':'toca o exemplo '+EXEMPLO_TXT}</div></div>
  <div class="pc" style="--k:${c.ds==='o'?'#4fdc6a':'#f2c23a'}"><div class="k">DRUM <span class="lt"><i class="${LC[c.ds]}">D</i></span></div><div class="v">${dn}</div><div class="s">${KIT[c.kit]} · ${c.ds==='o'?'groove original da gravação':'não existe na gravação — a MRM gera'}</div></div>
  <div class="pc" style="--k:${c.bs==='o'?'#4fdc6a':'#f2c23a'}"><div class="k">BASS <span class="lt"><i class="${LC[c.bs]}">B</i></span></div><div class="v">${bn}</div><div class="s">${c.bs==='o'?'linha original (MRBM-69)':'não existe na gravação — a MRM gera'}</div></div></div>
  <div class="dact"><button class="btn big green" data-load="${c.id}">CARREGAR E TOCAR</button><button class="btn" data-fav="${c.id}">${FAV.includes(c.id)?'★ Favorito':'☆ Favoritar'}</button></div>
